@@ -5,6 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark light">
+    <style>
+      /* Fundo por tema aplicado na hora, sem esperar o app.css baixar — fecha
+         o flash cinza/branco que aparece entre páginas no modo instalado
+         (sem barra de navegador pra disfarçar a troca de documento). */
+      html{background:#0C1020}
+      html[data-theme="claro"]{background:#F3F5FB}
+      html[data-theme="papel"]{background:#EDE4D0}
+      html[data-theme="preto"]{background:#000000}
+    </style>
     <script nonce="{{ request.csp_nonce }}">
       /* Aplica tema e tamanho de fonte salvos antes da 1ª pintura (sem flash). */
       (function(){try{
