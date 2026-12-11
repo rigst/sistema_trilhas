@@ -191,6 +191,12 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.01em;line-height:1.15}
 .toast-fechar .ic{width:.9rem;height:.9rem}
 .toast-fechar:hover{background:var(--panel-2);color:var(--text)}
 .toast-fechar:focus-visible{outline:2px solid var(--teal);outline-offset:2px;color:var(--text)}
+.pwa-banner-fechar{display:inline-flex;align-items:center;justify-content:center;
+  width:1.7rem;height:1.7rem;flex:none;padding:0;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.pwa-banner-fechar .ic{width:.9rem;height:.9rem}
+.pwa-banner-fechar:hover{background:var(--panel-2);color:var(--text)}
+.pwa-banner-fechar:focus-visible{outline:2px solid var(--teal);outline-offset:2px;color:var(--text)}
 @keyframes toast-entra{from{opacity:0;transform:translateY(.8rem) scale(.98)}to{opacity:1;transform:none}}
 @keyframes toast-sai{from{opacity:1;transform:none}to{opacity:0;transform:translateX(1rem)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
