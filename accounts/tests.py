@@ -1,15 +1,18 @@
 """Testes do lembrete de ofensiva (streak) por e-mail e push."""
 
+from datetime import date, timedelta
+from itertools import pairwise
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from accounts import tasks
 from accounts.models import PushSubscription
-from accounts.tasks import enviar_lembretes_streak
+from accounts.tasks import enviar_lembretes_streak, mensagem_streak
 
 User = get_user_model()
 
@@ -89,8 +92,10 @@ class StreakReminderPushTests(TestCase):
 
         self.assertEqual(enviar_push.call_count, 2)  # todos os dispositivos
         _, titulo, corpo = enviar_push.call_args.args
-        self.assertIn("4 dia(s)", titulo)
-        self.assertTrue(corpo)
+        self.assertEqual(
+            (titulo, corpo), mensagem_streak(4, user_id=u.pk, dia=timezone.localdate())
+        )
+        self.assertIn("4 dias", titulo)
         self.assertEqual(enviar_push.call_args.kwargs["url"], reverse("trilhas:estudar_agora"))
         self.assertEqual(len(mail.outbox), 0)
         self.assertTrue(self._lembrado_hoje(u))
@@ -155,3 +160,91 @@ class StreakReminderPushTests(TestCase):
         enviar_push.assert_not_called()
         self.assertEqual(len(mail.outbox), 1)
         self.assertFalse(self._lembrado_hoje(sem_email))
+
+    def test_e_mail_de_fallback_leva_a_mesma_mensagem_do_push(self, enviar_push):
+        enviar_push.return_value = False
+        self._user("nina", "nina@example.com", streak=30, dispositivos=1)
+        enviar_lembretes_streak()
+
+        _, titulo, corpo = enviar_push.call_args.args
+        self.assertEqual(mail.outbox[0].subject, titulo)
+        self.assertIn(corpo, mail.outbox[0].body)
+        self.assertIn("30 dias", titulo)
+
+
+class MensagemStreakTests(SimpleTestCase):
+    """Conteúdo do lembrete: faixa certa para cada tamanho de sequência e
+    variação entre os dias."""
+
+    DIA = date(2026, 12, 11)
+
+    def _faixa(self, variacoes, n):
+        """Todas as mensagens possíveis de uma faixa, já formatadas para `n`."""
+        return {mensagem_streak(n, user_id=uid, dia=self.DIA) for uid in range(len(variacoes))}
+
+    def test_faixa_por_tamanho_da_sequencia(self):
+        casos = [
+            (1, tasks._MSGS_COMECO),
+            (2, tasks._MSGS_COMECO),
+            (3, tasks._MSGS_HABITO),
+            (6, tasks._MSGS_HABITO),
+            (8, tasks._MSGS_FIRME),
+            (29, tasks._MSGS_FIRME),
+            (99, tasks._MSGS_FIRME),
+            (101, tasks._MSGS_VETERANO),
+            (500, tasks._MSGS_VETERANO),
+        ]
+        for n, faixa in casos:
+            with self.subTest(n=n):
+                self.assertIs(tasks._faixa_streak(n), faixa)
+
+    def test_marcos_exatos_comemoram(self):
+        for n in (7, 14, 30, 60, 100, 365):
+            with self.subTest(n=n):
+                self.assertIs(tasks._faixa_streak(n), tasks._MSGS_MARCO)
+                titulo, corpo = mensagem_streak(n, user_id=1, dia=self.DIA)
+                self.assertTrue(titulo.startswith("🎉"))
+                self.assertIn(f"{n} dias", titulo + corpo)
+                # Comemora, mas ainda avisa que precisa estudar hoje.
+                self.assertIn("hoje", corpo)
+        # Vizinho de marco não comemora.
+        for n in (6, 8, 13, 15, 99, 101, 364, 366):
+            with self.subTest(n=n):
+                self.assertIsNot(tasks._faixa_streak(n), tasks._MSGS_MARCO)
+
+    def test_singular_para_um_dia(self):
+        mensagens = self._faixa(tasks._MSGS_COMECO, 1)
+        texto = " ".join(t + " " + c for t, c in mensagens)
+        self.assertIn("1 dia", texto)
+        self.assertNotIn("1 dias", texto)
+        self.assertNotIn("dia(s)", texto)
+
+    def test_varia_entre_os_dias(self):
+        for n in (2, 5, 30, 42, 150):
+            with self.subTest(n=n):
+                faixa = tasks._faixa_streak(n)
+                dias = [self.DIA + timedelta(days=i) for i in range(len(faixa) * 3)]
+                msgs = [mensagem_streak(n, user_id=7, dia=d) for d in dias]
+                # Percorre todas as variações da faixa...
+                self.assertEqual(len(set(msgs)), len(faixa))
+                # ...e nunca repete a frase em dias seguidos.
+                for ontem, hoje in pairwise(msgs):
+                    self.assertNotEqual(ontem, hoje)
+
+    def test_estavel_para_o_mesmo_usuario_no_mesmo_dia(self):
+        self.assertEqual(
+            mensagem_streak(42, user_id=3, dia=self.DIA),
+            mensagem_streak(42, user_id=3, dia=self.DIA),
+        )
+
+    def test_usuarios_diferentes_no_mesmo_dia_podem_receber_frases_diferentes(self):
+        msgs = {mensagem_streak(42, user_id=uid, dia=self.DIA) for uid in range(3)}
+        self.assertEqual(len(msgs), len(tasks._MSGS_FIRME))
+
+    def test_nenhum_placeholder_sobra_sem_formatar(self):
+        for n in (1, 2, 3, 6, 7, 8, 30, 99, 100, 101, 365, 1000):
+            for uid in range(3):
+                titulo, corpo = mensagem_streak(n, user_id=uid, dia=self.DIA)
+                with self.subTest(n=n, uid=uid):
+                    self.assertNotIn("{", titulo + corpo)
+                    self.assertTrue(titulo and corpo)

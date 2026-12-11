@@ -24,31 +24,131 @@ def cleanup_expired_visitors():
     return f"{total} visitante(s) expirado(s) removido(s)."
 
 
-def _push_streak(profile, subscriptions):
+# Marcos redondos: no dia em que a sequência bate um deles, o lembrete comemora
+# antes de avisar do risco.
+MARCOS_STREAK = frozenset({7, 14, 30, 60, 100, 365})
+
+# Variações de (título, corpo) por faixa. Placeholders: {n} (número), {dias}
+# ("1 dia"/"N dias") e {prox} (o dia que o tópico de hoje garante).
+_MSGS_MARCO = (
+    (
+        "🎉 {dias} de ofensiva!",
+        "Você bateu {n} dias seguidos estudando. Faça um tópico hoje para a "
+        "sequência não parar aqui.",
+    ),
+    (
+        "🎉 Você chegou a {dias} seguidos",
+        "Marco batido! Agora falta o tópico de hoje para manter a ofensiva viva.",
+    ),
+    (
+        "🎉 {dias} seguidos — que marca!",
+        "Comemore do melhor jeito: um tópico hoje e a sequência continua.",
+    ),
+)
+_MSGS_COMECO = (  # 1-2 dias: pouca pressão, quem está começando desiste fácil
+    (
+        "🔥 Sua sequência começou",
+        "{dias} de estudo até aqui. Que tal um tópico rápido hoje para manter o ritmo?",
+    ),
+    (
+        "🔥 Bora para o dia {prox}?",
+        "Um tópico já conta. Sua sequência está em {dias}.",
+    ),
+    (
+        "🔥 Que tal mais um dia?",
+        "Você estudou ontem. Um tópico hoje e a sequência continua.",
+    ),
+)
+_MSGS_HABITO = (  # 3-6 dias: o hábito está se formando
+    (
+        "🔥 {dias} seguidos — virando hábito",
+        "Um tópico hoje mantém a sequência viva.",
+    ),
+    (
+        "🔥 {dias} seguidos estudando",
+        "O hábito está se formando. Não deixe a sequência parar hoje.",
+    ),
+    (
+        "🔥 Sua ofensiva está em {dias}",
+        "Falta só o tópico de hoje para chegar a {prox} dias.",
+    ),
+)
+_MSGS_FIRME = (  # 8-99 dias fora dos marcos: sequência já consolidada
+    (
+        "🔥 {dias} de ofensiva",
+        "Uma sequência dessas dá trabalho para construir. Um tópico hoje e ela segue firme.",
+    ),
+    (
+        "🔥 Sua ofensiva de {dias} está em risco",
+        "Ainda dá tempo: um tópico hoje e ela continua.",
+    ),
+    (
+        "🔥 {dias} seguidos — não pare agora",
+        "Você ainda não estudou hoje. Um tópico basta para manter a sequência.",
+    ),
+)
+_MSGS_VETERANO = (  # 100+ dias fora dos marcos: muito investido para perder
+    (
+        "🔥 {dias} de ofensiva em jogo",
+        "Foi muito trabalho para chegar até aqui. Não deixe isso escapar hoje — um tópico resolve.",
+    ),
+    (
+        "🔥 Sua ofensiva de {dias} está em risco",
+        "Pouca gente chega tão longe. Um tópico hoje e ela continua.",
+    ),
+    (
+        "🔥 {dias} seguidos. Não vai parar agora, né?",
+        "Um tópico hoje e a sequência ganha o dia {prox}.",
+    ),
+)
+
+
+def _faixa_streak(n):
+    if n in MARCOS_STREAK:
+        return _MSGS_MARCO
+    if n <= 2:
+        return _MSGS_COMECO
+    if n <= 6:
+        return _MSGS_HABITO
+    if n < 100:
+        return _MSGS_FIRME
+    return _MSGS_VETERANO
+
+
+def mensagem_streak(n, *, user_id, dia):
+    """(título, corpo) do lembrete de ofensiva para uma sequência de `n` dias.
+
+    A variação dentro da faixa é escolhida por (dia + usuário), não por
+    random: o mesmo usuário no mesmo dia sempre recebe a mesma frase (push e
+    e-mail batem, e uma segunda passada da task não troca o texto), e como o
+    índice anda um por dia, dois dias seguidos na mesma faixa nunca repetem.
+    O `user_id` desloca o ponto de partida, para que nem todo mundo receba a
+    mesma frase no mesmo dia."""
+    variacoes = _faixa_streak(n)
+    titulo, corpo = variacoes[(dia.toordinal() + user_id) % len(variacoes)]
+    campos = {"n": n, "dias": f"{n} dia" if n == 1 else f"{n} dias", "prox": n + 1}
+    return titulo.format(**campos), corpo.format(**campos)
+
+
+def _push_streak(subscriptions, titulo, corpo):
     """Manda o lembrete para todos os dispositivos do usuário. Devolve True se
     pelo menos um push service aceitou."""
     from accounts.push import enviar_push
 
-    titulo = f"🔥 Sua ofensiva de {profile.streak_dias} dia(s) está em risco"
-    corpo = "Faça um tópico hoje para não perder a sequência."
     url = reverse("trilhas:estudar_agora")
     # Sem curto-circuito: o aviso vai para todos os aparelhos, não só o primeiro.
     resultados = [enviar_push(s, titulo, corpo, url=url) for s in subscriptions]
     return any(resultados)
 
 
-def _email_streak(profile):
+def _email_streak(profile, titulo, corpo):
     if not profile.user.email:
         return False
     site = getattr(settings, "SITE_URL", "")
     return bool(
         send_mail(
-            subject=f"🔥 Sua ofensiva de {profile.streak_dias} dia(s) está em risco",
-            message=(
-                f"Olá! Você estudou ontem e está com uma sequência de "
-                f"{profile.streak_dias} dia(s). Faça um tópico hoje para não perdê-la.\n\n"
-                f"{site}"
-            ),
+            subject=titulo,
+            message=f"Olá!\n\n{corpo}\n\n{site}",
             from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
             recipient_list=[profile.user.email],
             fail_silently=True,
@@ -89,9 +189,10 @@ def enviar_lembretes_streak():
     enviados_push = enviados_email = 0
     for p in alvos:
         subscriptions = list(p.user.push_subscriptions.all()) if com_push else []
-        if subscriptions and _push_streak(p, subscriptions):
+        titulo, corpo = mensagem_streak(p.streak_dias, user_id=p.user_id, dia=hoje)
+        if subscriptions and _push_streak(subscriptions, titulo, corpo):
             enviados_push += 1
-        elif _email_streak(p):
+        elif _email_streak(p, titulo, corpo):
             enviados_email += 1
         else:
             continue
