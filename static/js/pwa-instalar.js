@@ -8,10 +8,11 @@
      manual: Compartilhar → "Adicionar à Tela de Início".
    - Firefox Android: também não dispara `beforeinstallprompt` (é só do
      Chromium), mas instala o PWA pelo menu ⋮ → Mais → "Adicionar aplicativo
-     à tela inicial do dispositivo" (rótulo do pt-BR; sem manifest válido o
-     item vira só "Adicionar à tela do dispositivo", um atalho). Conferido no
-     código do Fenix: AddToHomeScreenMenuItemProvider.kt e as strings
-     `browser_menu_add_app_to_homescreen` / `browser_menu_more_settings`.
+     à tela inicial do dispositivo" (rótulo do pt-BR, confirmado em aparelho
+     real pelo Rod). Sem manifest válido o item vira só "Adicionar à tela do
+     dispositivo", um atalho, não um app instalado — ver também o código do
+     Fenix: AddToHomeScreenMenuItemProvider.kt e a string
+     `browser_menu_add_app_to_homescreen`.
      Firefox desktop fica de fora de propósito: o único caminho é o "web app
      na barra de tarefas" do 143+, só no Windows (no Linux/macOS não há como
      instalar), e o público do convite é o celular — não vale prometer um
