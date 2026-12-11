@@ -99,3 +99,108 @@ class BaseTemplateTests(TestCase):
         html = self.client.get(reverse("login")).content.decode()
         self.assertIn("manifest.webmanifest", html)
         self.assertNotIn('id="pwa-banner"', html)
+
+
+class CacheDeTelasComunsTests(TestCase):
+    """O sw.js gerado: telas comuns fora do install, offline sem cookie."""
+
+    def setUp(self):
+        self.corpo = self.client.get("/sw.js").content.decode()
+
+    def _lista(self, nome):
+        inicio = self.corpo.index(f"const {nome} = [")
+        return self.corpo[inicio : self.corpo.index("];", inicio)]
+
+    def test_telas_comuns_resolvidas_pelo_url(self):
+        telas = self._lista("TELAS_COMUNS")
+        self.assertIn(f'"{reverse("dashboard")}"', telas)
+        self.assertIn(f'"{reverse("trilhas:salvos")}"', telas)
+
+    def test_telas_de_detalhe_ficam_de_fora(self):
+        telas = self._lista("TELAS_COMUNS")
+        self.assertEqual(telas.count('"/'), 2)
+        self.assertNotIn("/trilhas/1/", self.corpo)
+
+    def test_install_nao_pre_cacheia_html_logado(self):
+        # O PRECACHE (install) só tem estáticos e a página offline.
+        precache = self._lista("PRECACHE")
+        self.assertIn("OFFLINE_URL", precache)
+        self.assertNotIn("TELAS_COMUNS", precache)
+        self.assertNotIn(f'"{reverse("trilhas:salvos")}"', precache)
+        self.assertIn('credentials: "omit"', self.corpo)
+
+    def test_rotas_de_sessao_limpam_o_cache(self):
+        rotas = self._lista("ROTAS_DE_SESSAO")
+        for nome in ("login", "logout", "accounts:entrar_visitante", "admin:login"):
+            self.assertIn(f'"{reverse(nome)}"', rotas)
+
+    def test_pagina_offline_anonima_nao_tem_dados_do_usuario(self):
+        # É o que o install busca (sem cookie): nada de HUD nem token de logout.
+        html = self.client.get(reverse("offline")).content.decode()
+        self.assertNotIn('id="nav-hud"', html)
+        self.assertNotIn("X-Trilhas-Usuario", self.client.get(reverse("offline")).headers)
+
+
+class DonoDaPaginaTests(TestCase):
+    """Cabeçalho que diz ao SW de quem é a página, e o guarda do aquecimento."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = User.objects.create_user("ana", password="senha-ana-1")
+        cls.bia = User.objects.create_user("bia", password="senha-bia-1")
+
+    def _dono(self, user=None, url="/"):
+        if user:
+            self.client.force_login(user)
+        return self.client.get(url).headers.get("X-Trilhas-Usuario")
+
+    def test_anonimo_nao_tem_dono(self):
+        self.assertIsNone(self._dono(url=reverse("login")))
+
+    def test_cada_usuario_tem_um_marcador_e_ele_e_estavel(self):
+        ana = self._dono(self.ana)
+        self.assertTrue(ana)
+        self.assertEqual(ana, self._dono(url=reverse("trilhas:salvos")))
+        self.client.logout()
+        bia = self._dono(self.bia)
+        self.assertTrue(bia)
+        self.assertNotEqual(ana, bia)
+
+    def test_marcador_e_opaco(self):
+        # HMAC truncado: não expõe o pk nem o nome de usuário no cabeçalho.
+        self.assertRegex(self._dono(self.ana), r"^[0-9a-f]{32}$")
+
+    def test_trocar_a_senha_troca_o_marcador(self):
+        antes = self._dono(self.ana)
+        self.ana.set_password("outra-senha-1")
+        self.ana.save()
+        self.assertNotEqual(antes, self._dono(self.ana))
+
+    def test_logout_responde_sem_dono(self):
+        self.client.force_login(self.ana)
+        resp = self.client.post(reverse("logout"))
+        self.assertIsNone(resp.headers.get("X-Trilhas-Usuario"))
+
+    def test_aquecer_renderiza_quando_nao_ha_pendencia(self):
+        self.client.force_login(self.ana)
+        resp = self.client.get("/", headers={"X-Trilhas-SW": "aquecer"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.headers.get("X-Trilhas-Usuario"))
+
+    def test_aquecer_nao_consome_aviso_pendente(self):
+        self.client.force_login(self.ana)
+        # Sem tópico em andamento, "estudar agora" deixa um aviso e redireciona.
+        self.client.get(reverse("trilhas:estudar_agora"))
+        resp = self.client.get("/", headers={"X-Trilhas-SW": "aquecer"})
+        self.assertEqual(resp.status_code, 204)
+        # A navegação de verdade ainda mostra o aviso.
+        self.assertContains(self.client.get("/"), "tópicos em andamento")
+
+    def test_aquecer_nao_gasta_a_animacao_do_diamante(self):
+        self.client.force_login(self.ana)
+        self.client.get("/")  # grava diamantes_vistos na sessão
+        self.ana.profile.diamantes += 1
+        self.ana.profile.save()
+        resp = self.client.get("/", headers={"X-Trilhas-SW": "aquecer"})
+        self.assertEqual(resp.status_code, 204)
+        self.assertEqual(self.client.get("/").context["diamantes_ganhos"], 1)

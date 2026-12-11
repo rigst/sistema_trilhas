@@ -322,6 +322,11 @@
       // PWA: registra o service worker (cache de estáticos + instalável).
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
+        // O SW pede recarga quando serviu uma tela do cache e a rede, ao
+        // chegar, mostrou que a sessão mudou (ver telaComum em sw.js).
+        navigator.serviceWorker.addEventListener("message", (e) => {
+          if (e.data && e.data.tipo === "trilhas:recarregar") location.reload();
+        });
       }
 
       // Tabelas responsivas: cada célula ganha o rótulo da coluna, para o
