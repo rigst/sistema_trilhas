@@ -1,11 +1,21 @@
 /* Convite para instalar o app (PWA) — banner próprio, no visual do Trilhas.
 
-   Dois caminhos, porque as plataformas não se parecem:
+   Três caminhos, porque as plataformas não se parecem:
    - Android/Chrome (e Edge desktop): o navegador dispara `beforeinstallprompt`.
      Seguramos o evento (preventDefault) para o Chrome não mostrar a barrinha
      dele na hora errada, e chamamos `prompt()` quando o aluno toca "Instalar".
    - iOS/Safari: não existe prompt programático. O banner explica o caminho
      manual: Compartilhar → "Adicionar à Tela de Início".
+   - Firefox Android: também não dispara `beforeinstallprompt` (é só do
+     Chromium), mas instala o PWA pelo menu ⋮ → Mais → "Adicionar aplicativo
+     à tela inicial do dispositivo" (rótulo do pt-BR; sem manifest válido o
+     item vira só "Adicionar à tela do dispositivo", um atalho). Conferido no
+     código do Fenix: AddToHomeScreenMenuItemProvider.kt e as strings
+     `browser_menu_add_app_to_homescreen` / `browser_menu_more_settings`.
+     Firefox desktop fica de fora de propósito: o único caminho é o "web app
+     na barra de tarefas" do 143+, só no Windows (no Linux/macOS não há como
+     instalar), e o público do convite é o celular — não vale prometer um
+     caminho que a maioria dos Firefox desktop não tem.
 
    Quando aparece: nunca na primeira tela. Só a partir da TERCEIRA página
    aberta na mesma sessão da aba (contador em sessionStorage). Três
@@ -79,4 +89,13 @@
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios && navigator.standalone === false && engajado) mostrar("ios");
+
+  // --- Firefox Android ------------------------------------------------------
+  // "Firefox/NN" + Android. Forks do Fenix (Fennec F-Droid, IronFox) usam o
+  // mesmo UA e o mesmo menu. Navegador Chromium que cite "Firefox" no UA é
+  // descartado: nele quem vale é o caminho do `beforeinstallprompt`.
+  const ua = navigator.userAgent;
+  const firefoxAndroid = /Android/.test(ua) && /Firefox\/\d/.test(ua)
+    && !/Chrom(e|ium)\//.test(ua);
+  if (firefoxAndroid && engajado) mostrar("firefox");
 })();

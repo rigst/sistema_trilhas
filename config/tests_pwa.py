@@ -86,6 +86,15 @@ class BaseTemplateTests(TestCase):
         self.assertIn("js/pwa-instalar.js", html)
         self.assertIn("#ic-compartilhar-ios", html)
 
+    def test_banner_tem_variante_do_firefox_android_oculta(self):
+        self.client.force_login(self.user)
+        html = self.client.get(reverse("dashboard")).content.decode()
+        self.assertRegex(html, r'data-pwa-variante="firefox"\s+hidden')
+        self.assertIn("#ic-menu-firefox", html)
+        self.assertIn("<b>Mais</b>", html)
+        # Rótulo pt-BR do Fenix (string browser_menu_add_app_to_homescreen).
+        self.assertIn("Adicionar aplicativo à tela inicial do dispositivo", html)
+
     def test_visitante_anonimo_nao_recebe_o_banner(self):
         html = self.client.get(reverse("login")).content.decode()
         self.assertIn("manifest.webmanifest", html)
