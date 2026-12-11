@@ -157,7 +157,7 @@
     </div>
 
     {# Convite para instalar o app (PWA). Nasce oculto: static/js/pwa-instalar.js #}
-    {# decide se e qual variante mostrar (Android/Chrome ou iOS/Safari). #}
+    {# decide se e qual variante mostrar (Android/Chrome, iOS/Safari ou Firefox Android). #}
     {% if user.is_authenticated %}
     <aside class="pwa-banner" id="pwa-banner" aria-label="Instalar o app" hidden>
         <img class="pwa-banner-icone" src="{% static 'img/icon-192.png' %}" alt="" width="44" height="44">
@@ -173,6 +173,13 @@
             <p>
                 Toque em <span class="pwa-glifo" role="img" aria-label="Compartilhar"><svg class="ic" aria-hidden="true"><use href="#ic-compartilhar-ios"/></svg></span> Compartilhar
                 e depois em <span class="pwa-glifo" role="img" aria-label="Adicionar"><svg class="ic" aria-hidden="true"><use href="#ic-adicionar-ios"/></svg></span> <b>Adicionar à Tela de Início</b>.
+            </p>
+        </div>
+        <div class="pwa-banner-texto" data-pwa-variante="firefox" hidden>
+            <strong>Instale o Trilhas</strong>
+            <p>
+                Toque em <span class="pwa-glifo" role="img" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#ic-menu-firefox"/></svg></span> no canto da tela,
+                depois em <b>Mais</b> e em <b>Adicionar aplicativo à tela inicial do dispositivo</b>.
             </p>
         </div>
         <button type="button" class="pwa-banner-fechar" aria-label="Agora não" data-pwa-fechar>
