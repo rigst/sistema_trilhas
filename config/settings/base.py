@@ -73,6 +73,10 @@ MIDDLEWARE = [
     # aviso com messages, e antes daqui request._messages ainda não existe — a
     # expiração estourava MessageFailure (500) em vez de redirecionar ao login.
     "accounts.middleware.VisitorExpiryMiddleware",
+    # Depois do MessageMiddleware (confere avisos pendentes) e do
+    # VisitorExpiryMiddleware (o visitante expirado já sai anônimo daqui):
+    # marca de quem é cada página, para o cache do service worker.
+    "config.pwa.DonoDaPaginaMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
