@@ -115,6 +115,36 @@ fora da suíte padrão via `-m "not e2e"`.
    `trilhas_celery.service` e `trilhas_celery_video.service` (fila dedicada ao vídeo).
 5. Nginx a partir de `deploy/nginx/`.
 
+### Notificação push (VAPID)
+
+O push é Web Push padrão, assinado com um par de chaves VAPID do próprio
+servidor — sem Firebase, OneSignal ou outro intermediário. Sem as chaves no
+`.env` o recurso fica desligado (o convite não aparece e `enviar_push` não faz
+nada); o resto do app segue igual.
+
+Gere um par **só para produção** (o comando só imprime; nada fica em disco):
+
+```bash
+./venv/bin/python manage.py gerar_chaves_vapid
+```
+
+e cole as duas linhas no `.env` de produção, junto do contato (mesmo
+tratamento do `SECRET_KEY`: nunca no git):
+
+```bash
+VAPID_PUBLIC_KEY=BPx...      # base64url, 87 caracteres
+VAPID_PRIVATE_KEY=Xy...      # base64url, 43 caracteres (os 32 bytes "raw")
+VAPID_CLAIMS_EMAIL=...       # e-mail de contato exigido pelo protocolo (claim "sub")
+```
+
+**Trocar o par invalida as inscrições existentes**: o navegador amarra a
+inscrição à chave pública. O `push-notificacoes.js` percebe a troca e
+reinscreve sozinho quem já tinha dado permissão, mas os envios entre a troca e
+a próxima visita de cada aluno se perdem.
+
+Desenvolvimento, suíte e CI usam um par fixo e público, declarado em
+`config/settings/development.py` — não serve para produção, que não o herda.
+
 Alterações em template (ex.: `templates/partials/icons.html`) pedem só um restart do
 `trilhas.service`; alterações em `models`/`services`/`tasks` pedem restart também do
 `trilhas_celery*`.
@@ -128,7 +158,8 @@ sem exigir aprovação de terceiros. Procedimento completo: RUNBOOK.md do
 `rigst/ci`, seção 7.
 
 ## Apps
-- `accounts` — `Profile` (quota de tokens, XP/diamantes/streak, visitante).
+- `accounts` — `Profile` (quota de tokens, XP/diamantes/streak, visitante) e
+  `PushSubscription` (navegadores inscritos para notificação; envio em `push.py`).
 - `trilhas` — `Trilha`, `PerguntaDirecionadora`, `Nivel`, `Subtopico`, `CardSalvo`,
   `VideoSubtopico`, `Percurso`/`PassoPercurso`, `SessaoSugestao`/`TrilhaSugerida`.
 - `avaliacoes` — `Avaliacao`, `Questao`, `Resposta`, `Titulo`, `ListaExercicios`/

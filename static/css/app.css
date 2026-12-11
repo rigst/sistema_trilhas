@@ -227,6 +227,9 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.01em;line-height:1.15}
   .pwa-banner{background:var(--panel)}
 }
 @media (max-width:40rem){.pwa-banner{left:.75rem;right:5rem;bottom:.75rem;width:auto}}
+/* Convite de notificação: o mesmo cartão, com a chama da ofensiva no lugar do ícone do app. */
+.push-convite-icone{display:grid;place-items:center;background:var(--amber-glow);color:var(--amber)}
+.push-convite-icone .ic{width:1.5rem;height:1.5rem}
 
 /* ---- forms ------------------------------------------------------------- */
 .field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.1rem}

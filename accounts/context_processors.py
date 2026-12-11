@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.utils import timezone
 
+from .push import push_configurado
+
 
 def profile_context(request):
     """Expõe o perfil e dados de quota para todos os templates."""
@@ -9,6 +11,9 @@ def profile_context(request):
         # O base.html decide pelo flag se o botão do chat existe na página.
         "chat_habilitado": getattr(settings, "CHAT_ENABLED", True),
         "chat_max_chars": getattr(settings, "CHAT_MAX_CHARS_PERGUNTA", 1000),
+        # Só a chave PÚBLICA: é a applicationServerKey do pushManager.subscribe.
+        # Vazia (push desligado), o base.html não põe o convite na página.
+        "vapid_public_key": settings.VAPID_PUBLIC_KEY if push_configurado() else "",
     }
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:

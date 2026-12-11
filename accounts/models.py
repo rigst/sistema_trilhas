@@ -338,3 +338,39 @@ class Profile(models.Model):
             return
         self.expires_at = novo
         self.save(update_fields=["expires_at", "atualizado_em"])
+
+
+class PushSubscription(models.Model):
+    """Um navegador/dispositivo inscrito para receber notificação push.
+
+    Os campos são os do `PushSubscription.toJSON()` do navegador. Um usuário
+    pode ter vários (celular, notebook); o envio fica em accounts/push.py.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="push_subscriptions",
+    )
+    # URL do push service (FCM, Mozilla, Apple…) exclusiva deste navegador.
+    # Sem teto curto: as da Apple e da Microsoft passam de 400 caracteres.
+    endpoint = models.URLField("endpoint", max_length=1000)
+    # Chave pública ECDH (P-256) do navegador e segredo de autenticação, em
+    # base64url — cifram o conteúdo da mensagem de ponta a ponta.
+    p256dh = models.CharField("chave p256dh", max_length=200)
+    auth = models.CharField("segredo auth", max_length=100)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "inscrição de push"
+        verbose_name_plural = "inscrições de push"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "endpoint"], name="push_unica_por_usuario"),
+        ]
+
+    def __str__(self):
+        return f"Push de {self.user} ({self.criado_em:%d/%m/%Y})"
+
+    def como_subscription_info(self):
+        """No formato que o pywebpush espera (o mesmo do toJSON do navegador)."""
+        return {"endpoint": self.endpoint, "keys": {"p256dh": self.p256dh, "auth": self.auth}}

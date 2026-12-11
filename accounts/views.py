@@ -1,9 +1,13 @@
+import json
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
-from django.http import Http404
+from django.db import transaction
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -17,6 +21,8 @@ from legal.services import documentos_vigentes, registrar_aceite
 from legal.utils import ip_do_request
 
 from .forms import CadastroForm
+from .models import PushSubscription
+from .push import endpoint_permitido, push_configurado
 from .quota import excedeu_limite
 from .services import criar_visitante
 
@@ -136,3 +142,83 @@ def confirmar_email(request, uidb64, token):
         return redirect("dashboard")
     messages.error(request, "Link de confirmação inválido ou expirado.")
     return redirect("login")
+
+
+# -- Notificação push --------------------------------------------------------
+# Consumidos por static/js/push-notificacoes.js, no mesmo molde dos endpoints
+# JSON do chat: sessão + X-CSRFToken, e 404 com o recurso desligado.
+
+
+def _exige_push_ligado():
+    if not push_configurado():
+        raise Http404("Notificação push desativada.")
+
+
+def _json_do_corpo(request):
+    try:
+        dados = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return dados if isinstance(dados, dict) else None
+
+
+def _texto(valor, campo):
+    """O valor, se for texto não vazio que caiba no campo do model; senão None."""
+    limite = getattr(PushSubscription._meta.get_field(campo), "max_length", None) or 0
+    if isinstance(valor, str) and 0 < len(valor) <= limite:
+        return valor
+    return None
+
+
+@login_required
+@require_POST
+def push_inscrever(request):
+    """Grava (ou atualiza) a inscrição que o navegador devolveu em
+    `pushManager.subscribe()` — o JSON do `PushSubscription.toJSON()`."""
+    _exige_push_ligado()
+    dados = _json_do_corpo(request) or {}
+    chaves = dados.get("keys")
+    if not isinstance(chaves, dict):
+        chaves = {}
+    endpoint = _texto(dados.get("endpoint"), "endpoint")
+    p256dh = _texto(chaves.get("p256dh"), "p256dh")
+    auth = _texto(chaves.get("auth"), "auth")
+    if not (endpoint and p256dh and auth):
+        return JsonResponse({"erro": "Inscrição inválida."}, status=400)
+    if not endpoint_permitido(endpoint):
+        return JsonResponse({"erro": "Serviço de push não reconhecido."}, status=400)
+
+    with transaction.atomic():
+        # O endpoint é do NAVEGADOR, não da pessoa: se ele aparece agora com
+        # outra conta (trocou de login no mesmo aparelho), a inscrição da conta
+        # anterior sai — senão o lembrete de um chegaria na tela do outro.
+        PushSubscription.objects.filter(endpoint=endpoint).exclude(user=request.user).delete()
+        _, criada = PushSubscription.objects.update_or_create(
+            user=request.user,
+            endpoint=endpoint,
+            defaults={"p256dh": p256dh, "auth": auth},
+        )
+        # Teto por usuário: aparelho trocado não desinscreve o velho, e sem
+        # isto a lista só cresceria (e cada lembrete iria para todos).
+        teto = getattr(settings, "PUSH_MAX_DISPOSITIVOS", 10)
+        excedentes = list(
+            PushSubscription.objects.filter(user=request.user)
+            .order_by("-criado_em", "-pk")
+            .values_list("pk", flat=True)[teto:]
+        )
+        if excedentes:
+            PushSubscription.objects.filter(pk__in=excedentes).delete()
+    return JsonResponse({"ok": True}, status=201 if criada else 200)
+
+
+@login_required
+@require_POST
+def push_desinscrever(request):
+    """Apaga a inscrição deste navegador. Idempotente: endpoint que não existe
+    (ou que é de outra conta) responde ok do mesmo jeito, sem apagar nada."""
+    _exige_push_ligado()
+    endpoint = _texto((_json_do_corpo(request) or {}).get("endpoint"), "endpoint")
+    if not endpoint:
+        return JsonResponse({"erro": "Informe o endpoint."}, status=400)
+    removidas, _ = PushSubscription.objects.filter(user=request.user, endpoint=endpoint).delete()
+    return JsonResponse({"ok": True, "removidas": removidas})
