@@ -2,8 +2,10 @@
    - /static/  → cache-first (arquivos versionados por hash, imutáveis).
    - navegação → network-first; offline, serve a última versão vista da página
      (tópicos já abertos funcionam sem internet) e, na falta, a página offline.
-   - resto     → passa direto para a rede. */
-const VERSAO = "v2";
+   - resto     → passa direto para a rede.
+   Por que este arquivo é servido em /sw.js (e não em /static/): ver a rota
+   "sw" em config/urls.py. */
+const VERSAO = "v3";
 const CACHE_ESTATICO = "trilhas-static-" + VERSAO;
 const CACHE_PAGINAS = "trilhas-pages-" + VERSAO;
 const OFFLINE_URL = "/offline/";
@@ -12,6 +14,12 @@ const PRECACHE = [
   OFFLINE_URL,
   "{% static 'css/app.css' %}",
   "{% static 'css/pygments.css' %}",
+  "{% static 'fonts/fonts.css' %}",
+  "{% static 'js/acoes.js' %}",
+  "{% static 'js/pwa-instalar.js' %}",
+  "{% static 'img/icon-192.png' %}",
+  "{% static 'img/icon-512.png' %}",
+  "{% static 'img/apple-touch-icon-180.png' %}",
 ];
 
 self.addEventListener("install", (event) => {
@@ -65,3 +73,7 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// TODO(push): o handler de notificação entra aqui na PR de push —
+// self.addEventListener("push", ...) para exibir a notificação e
+// self.addEventListener("notificationclick", ...) para abrir/focar a página.

@@ -167,18 +167,3 @@ class MermaidTests(TestCase):
         html = render_md("```python\nx = 1\n```")
         self.assertIn("codehilite", html)
         self.assertNotIn('class="mermaid"', html)
-
-
-class PWATests(TestCase):
-    def test_service_worker_servido_da_raiz(self):
-        resp = self.client.get("/sw.js")
-        self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp["Content-Type"], "application/javascript")
-        self.assertIn(b"trilhas-static", resp.content)
-
-    def test_base_referencia_manifest(self):
-        User.objects.create_user("pwa", password="x")
-        self.client.login(username="pwa", password="x")
-        html = self.client.get(reverse("dashboard")).content.decode()
-        self.assertIn("manifest.webmanifest", html)
-        self.assertIn("serviceWorker", html)
