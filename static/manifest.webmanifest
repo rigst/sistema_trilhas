@@ -3,6 +3,7 @@
   "short_name": "Trilhas",
   "description": "Trilhas de estudo pessoais, do básico ao avançado, planejadas por IA.",
   "lang": "pt-BR",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

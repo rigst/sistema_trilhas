@@ -191,12 +191,42 @@ h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.01em;line-height:1.15}
 .toast-fechar .ic{width:.9rem;height:.9rem}
 .toast-fechar:hover{background:var(--panel-2);color:var(--text)}
 .toast-fechar:focus-visible{outline:2px solid var(--teal);outline-offset:2px;color:var(--text)}
+.pwa-banner-fechar{display:inline-flex;align-items:center;justify-content:center;
+  width:1.7rem;height:1.7rem;flex:none;padding:0;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.pwa-banner-fechar .ic{width:.9rem;height:.9rem}
+.pwa-banner-fechar:hover{background:var(--panel-2);color:var(--text)}
+.pwa-banner-fechar:focus-visible{outline:2px solid var(--teal);outline-offset:2px;color:var(--text)}
 @keyframes toast-entra{from{opacity:0;transform:translateY(.8rem) scale(.98)}to{opacity:1;transform:none}}
 @keyframes toast-sai{from{opacity:1;transform:none}to{opacity:0;transform:translateX(1rem)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .toast{background:var(--panel)}
 }
 @media (max-width:40rem){.toasts{right:.75rem;left:.75rem;bottom:8rem;width:auto}}
+
+/* ---- convite para instalar o app (PWA) --------------------------------- */
+/* Mesmo cartão de vidro dos avisos, mas no canto ESQUERDO: o direito é do
+   FAB de leitura e do chat. No celular ocupa a largura, deixando a faixa do
+   FAB livre à direita. */
+.pwa-banner{position:fixed;left:1.25rem;bottom:1.25rem;z-index:105;
+  width:min(24rem,calc(100vw - 2.5rem));display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:.85rem;align-items:start;padding:.9rem;
+  border:1px solid var(--line-2);border-radius:var(--radius-sm);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:var(--shadow);animation:toast-entra .32s cubic-bezier(.2,.7,.3,1) both}
+.pwa-banner[hidden],.pwa-banner-texto[hidden]{display:none} /* display próprio não pode vencer o hidden */
+.pwa-banner-icone{width:44px;height:44px;border-radius:11px}
+.pwa-banner-texto strong{display:block;font-family:var(--disp);font-size:.98rem;color:var(--text)}
+.pwa-banner-texto p{margin:.2rem 0 0;font-size:.87rem;line-height:1.45;color:var(--muted)}
+.pwa-banner-texto b{color:var(--text);font-weight:600}
+.pwa-banner-acao{margin-top:.7rem;padding:.5rem 1rem;font-size:.87rem}
+.pwa-glifo{display:inline-flex;vertical-align:-.2em;color:var(--sky)}
+.pwa-glifo .ic{width:1.15em;height:1.15em}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .pwa-banner{background:var(--panel)}
+}
+@media (max-width:40rem){.pwa-banner{left:.75rem;right:5rem;bottom:.75rem;width:auto}}
 
 /* ---- forms ------------------------------------------------------------- */
 .field{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.1rem}

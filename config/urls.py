@@ -15,7 +15,16 @@ urlpatterns = [
     # Sonda do smoke-test do CD: banco, cache e broker, 200 ou 503.
     path("healthz/", healthz, name="healthz"),
     path("admin/", admin.site.urls),
-    # Service worker servido da raiz para ter escopo "/" (PWA).
+    # Service worker do PWA — TEM que ser servido da raiz, não de /static/.
+    # O escopo máximo de um SW é a pasta de onde o arquivo vem: em
+    # /static/sw.js ele só controlaria /static/*, nunca as páginas do app, e o
+    # Chrome não o consideraria instalável. (O cabeçalho Service-Worker-Allowed
+    # contornaria isso, mas pede config no nginx; uma rota do Django é mais
+    # simples e fica versionada aqui.) Vem por template, e não como arquivo
+    # estático, também porque os assets em produção têm hash no nome
+    # (ManifestStaticFilesStorage): o `{% static %}` resolve as URLs certas da
+    # lista de precache. O content_type explícito é obrigatório — o navegador
+    # recusa registrar SW servido como text/html.
     path(
         "sw.js",
         TemplateView.as_view(
