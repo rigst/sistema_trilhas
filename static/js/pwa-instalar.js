@@ -17,8 +17,8 @@
    o convite fica calado por DIAS_SILENCIO dias — o que cobre "não voltar na
    mesma sessão" e evita insistir a cada visita.
 
-   TODO(push): o pedido de permissão de notificação NÃO entra aqui; vem na PR
-   de push, depois que o app estiver instalado. */
+   O pedido de permissão de notificação NÃO entra aqui: tem cartão e script
+   próprios (push-notificacoes.js). */
 (() => {
   const banner = document.getElementById("pwa-banner");
   if (!banner) return;

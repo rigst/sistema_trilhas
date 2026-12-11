@@ -233,6 +233,36 @@ STREAK_REMINDERS_ENABLED = os.getenv("STREAK_REMINDERS_ENABLED", "False").lower(
 
 
 # ==============================================================================
+# Notificação push (Web Push padrão, VAPID — accounts/push.py)
+# ==============================================================================
+
+# Par de chaves VAPID: a pública vai para o navegador (applicationServerKey),
+# a privada assina cada envio. Ambas em base64url, a privada no formato "raw"
+# (32 bytes) — é o que `vapid --gen` / `vapid --applicationServerKey` imprimem.
+# Sem as duas, o push fica desligado: o convite some da tela e enviar_push()
+# não faz nada. Como gerar o par: README, seção "Notificação push".
+VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
+# Contato que o protocolo exige no token VAPID (claim "sub"): o push service
+# usa para avisar de abuso ou mudança. Vazio → cai no SITE_URL.
+VAPID_CLAIMS_EMAIL = os.getenv("VAPID_CLAIMS_EMAIL", "")
+
+# O servidor faz POST na URL de endpoint que o NAVEGADOR mandou, então ela
+# precisa estar presa aos push services conhecidos — senão um usuário logado
+# cadastraria http://localhost:6379/ e usaria o worker como proxy (SSRF).
+# Vale o host igual ou subdomínio de um destes.
+PUSH_HOSTS_PERMITIDOS = (
+    "fcm.googleapis.com",  # Chrome, Edge, Samsung Internet, Opera
+    "android.googleapis.com",  # endpoints antigos do Chrome
+    "push.services.mozilla.com",  # Firefox
+    "notify.windows.com",  # Edge legado / Windows
+    "push.apple.com",  # Safari (macOS e iOS 16.4+ instalado)
+)
+# Teto de dispositivos por usuário: passado dele, o cadastro mais antigo sai.
+PUSH_MAX_DISPOSITIVOS = int(os.getenv("PUSH_MAX_DISPOSITIVOS", "10"))
+
+
+# ==============================================================================
 # IA (Anthropic / Claude) Configuration
 # ==============================================================================
 

@@ -34,6 +34,8 @@ urlpatterns = [
         name="sw",
     ),
     path("accounts/", include("accounts.urls")),
+    # Inscrição do navegador para notificação push (JSON, só logado).
+    path("push/", include("accounts.urls_push")),
     path("login/", auth_views.LoginView.as_view(), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     # Página estática de fallback offline (pré-cacheada pelo service worker).

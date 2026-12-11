@@ -180,6 +180,32 @@
         </button>
     </aside>
     <script src="{% static 'js/pwa-instalar.js' %}" defer></script>
+
+    {# Convite para ativar a notificação de sequência. Permissão separada da #}
+    {# instalação, então cartão e script próprios (static/js/push-notificacoes.js). #}
+    {# Só a chave PÚBLICA VAPID vem para a página. Visitante não recebe: a conta #}
+    {# dura 48h e o lembrete de ofensiva não vai para ele. #}
+    {% if vapid_public_key and not profile.is_visitor %}
+    <aside class="pwa-banner push-convite" id="push-convite" aria-label="Notificação de sequência" hidden
+           data-vapid-public-key="{{ vapid_public_key }}"
+           data-usuario="{{ user.pk }}"
+           data-url-subscribe="{% url 'push:subscribe' %}"
+           data-url-unsubscribe="{% url 'push:unsubscribe' %}">
+        <span class="pwa-banner-icone push-convite-icone" aria-hidden="true"><svg class="ic"><use href="#ic-flame"/></svg></span>
+        <div class="pwa-banner-texto">
+            <strong>Não perca sua sequência</strong>
+            <p>Receba um aviso no dia em que a ofensiva estiver em risco.</p>
+            <button type="button" class="btn btn-primary pwa-banner-acao" data-push-ativar>
+                Ativar notificação de sequência
+            </button>
+        </div>
+        <button type="button" class="pwa-banner-fechar" aria-label="Agora não" data-push-fechar>
+            <svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg>
+        </button>
+        {% csrf_token %}
+    </aside>
+    <script src="{% static 'js/push-notificacoes.js' %}" defer></script>
+    {% endif %}
     {% endif %}
 
     {# Avisos: cartões flutuantes no canto, como no app arq. #}

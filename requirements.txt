@@ -40,6 +40,9 @@ psycopg2-binary==2.9.13
 django-redis==7.0.0
 # Monitoramento de erros (ativo só com SENTRY_DSN definido)
 sentry-sdk==2.73.0
+# Web Push padrão (VAPID), sem serviço intermediário: o servidor assina e
+# cifra a mensagem e a entrega direto no push service do navegador.
+pywebpush==2.5.0
 
 # Conformidade legal (app `legal`): sanitização das políticas (markdown e nh3
 # já constam acima).
