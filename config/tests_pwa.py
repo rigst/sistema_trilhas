@@ -129,6 +129,16 @@ class CacheDeTelasComunsTests(TestCase):
         self.assertNotIn(f'"{reverse("trilhas:salvos")}"', precache)
         self.assertIn('credentials: "omit"', self.corpo)
 
+    def test_ilustracoes_tem_cache_proprio_que_sobrevive_ao_activate(self):
+        # Fora do CACHE_PAGINAS (limpo na troca de dono): ilustração não é dado
+        # pessoal e o arquivo nunca é reescrito. Sem estar em `manter`, o
+        # activate apagaria o cache a cada versão nova do SW.
+        self.assertIn('const PREFIXO_ILUSTRACOES = "/media/ilustracoes/";', self.corpo)
+        self.assertIn(
+            "const manter = [CACHE_ESTATICO, CACHE_PAGINAS, CACHE_ILUSTRACOES];", self.corpo
+        )
+        self.assertIn("MAX_ILUSTRACOES", self.corpo)
+
     def test_rotas_de_sessao_limpam_o_cache(self):
         rotas = self._lista("ROTAS_DE_SESSAO")
         for nome in ("login", "logout", "accounts:entrar_visitante", "admin:login"):
