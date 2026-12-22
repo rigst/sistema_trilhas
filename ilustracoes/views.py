@@ -110,19 +110,16 @@ def gerar(request, pk):
     """Botão "Gerar ilustrações" (só o dono): a IA propõe e a geração entra
     na fila. Respeita a cota do mês e avisa quando ela acabou."""
     sub = _subtopico_do_dono(request, pk)
-    destino = redirect("trilhas:topico", nivel_pk=sub.nivel_id, ordem=sub.ordem)
     profile = getattr(request.user, "profile", None)
     if not pode_gerar(sub) or profile is None or profile.is_visitor:
         messages.info(request, "Este tópico não recebe ilustrações.")
-        return destino
-    if profile.imagens_restantes <= 0:
+    elif profile.imagens_restantes <= 0:
         messages.warning(
             request,
             "Sua cota de ilustrações deste mês acabou. Ela renova no começo do próximo mês.",
         )
-        return destino
-    if _propor_e_agendar(request, sub, profile):
+    elif _propor_e_agendar(request, sub, profile):
         messages.success(
             request, "Gerando as ilustrações. Elas aparecem aqui assim que ficarem prontas."
         )
-    return destino
+    return redirect("trilhas:topico", nivel_pk=sub.nivel_id, ordem=sub.ordem)

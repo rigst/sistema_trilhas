@@ -37,7 +37,7 @@
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.stopPropagation();
     });
     d.addEventListener("close", () => {
-      if (origem && origem.isConnected) origem.focus();
+      if (origem?.isConnected) origem.focus();
       origem = null;
     });
     document.body.appendChild(d);
