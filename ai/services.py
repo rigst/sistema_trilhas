@@ -35,6 +35,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from avaliacoes.validacao import questao_e_placeholder
+from ilustracoes import perfil as perfil_visual
 
 from . import prompts
 
@@ -507,7 +508,8 @@ def gerar_sumario(trilha, profile=None):
         'visualmente o tema (será o brasão da medalha da trilha). Em "categoria", '
         'informe a área de conhecimento ampla desta trilha (ex.: "Programação", '
         '"Direito", "História", "Idiomas", "Música"), usando um rótulo curto e '
-        "reutilizável para agrupar trilhas afins. Para cada nível: "
+        "reutilizável para agrupar trilhas afins. "
+        f"{prompts.CRITERIO_PERFIL_VISUAL} Para cada nível: "
         "defina a faixa (iniciante → mestre) de "
         'forma crescente. O PRIMEIRO nível deve ser "iniciante" e o ÚLTIMO nível '
         'deve OBRIGATORIAMENTE ser "mestre" (o auge da trilha, medalha de '
@@ -532,6 +534,7 @@ def gerar_sumario(trilha, profile=None):
     trilha.emblema = (data.get("emblema") or "").strip()[:8]
     trilha.categoria = (data.get("categoria") or "").strip()[:60]
     trilha.objetivos = data.get("objetivos", []) or []
+    trilha.perfil_visual = perfil_visual.normalizar(data.get("perfil_visual"))
     _cover_pexels = buscar_capa(trilha.titulo, trilha.categoria, trilha.descricao, profile)
     trilha.cover_pexels_id = pexels_id_da_url(_cover_pexels)
     trilha.cover_url = baixar_para_media(_cover_pexels)
@@ -541,6 +544,7 @@ def gerar_sumario(trilha, profile=None):
             "descricao",
             "emblema",
             "categoria",
+            "perfil_visual",
             "objetivos",
             "cover_url",
             "cover_pexels_id",
@@ -607,6 +611,7 @@ def gerar_conteudo_subtopico(subtopico, profile=None):
         f"{f' — {subtopico.descricao_curta}' if subtopico.descricao_curta else ''}. "
         "Aprofunde só este subtópico, sem invadir os outros."
         f"{fechamento}"
+        f"{perfil_visual.instrucao(trilha.perfil_visual)}"
     )
 
     client = get_client()
@@ -624,7 +629,7 @@ def gerar_conteudo_subtopico(subtopico, profile=None):
 
     _debitar(profile, final.usage, model)
     return inserir_fotos_conteudo(
-        _texto(final.content),
+        perfil_visual.ajustar(_texto(final.content), trilha.perfil_visual),
         contexto=f'{trilha.titulo} — tópico "{subtopico.titulo}"',
         profile=profile,
     )

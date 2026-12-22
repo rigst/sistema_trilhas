@@ -11,6 +11,8 @@ import os
 
 from django.conf import settings
 
+from ilustracoes.perfil import podar
+
 from .mdrender import render_md
 
 _BASE = settings.BASE_DIR
@@ -63,7 +65,9 @@ def _documento(corpo_html: str, classe: str = "") -> str:
 
 
 def _slide_conteudo(secao_md: str, mascote: bool = False) -> str:
-    fragmento = render_md(secao_md)
+    # O slide abre sem URL base, e /media/ não carregaria: por ora o marcador de
+    # ilustração só sai do slide (a narração descreve a imagem em voz).
+    fragmento = render_md(podar(secao_md, 0))
     return _documento(
         f'<div class="vslide-in markdown-body">{fragmento}</div>',
         classe="vslide--mascote" if mascote else "",

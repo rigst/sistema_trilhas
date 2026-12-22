@@ -23,8 +23,16 @@ class PerguntaInline(TabularInline):
 
 @admin.register(Trilha)
 class TrilhaAdmin(ModelAdmin):
-    list_display = ("titulo", "user", "status", "total_niveis", "niveis_aprovados", "criada_em")
-    list_filter = ("status",)
+    list_display = (
+        "titulo",
+        "user",
+        "status",
+        "perfil_visual",
+        "total_niveis",
+        "niveis_aprovados",
+        "criada_em",
+    )
+    list_filter = ("status", "perfil_visual")
     search_fields = ("titulo", "tema_livre", "user__username")
     inlines = [PerguntaInline, NivelInline]
 

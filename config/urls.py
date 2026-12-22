@@ -73,6 +73,7 @@ urlpatterns = [
     path("trilhas/", include("trilhas.urls")),
     path("avaliacoes/", include("avaliacoes.urls")),
     path("chat/", include("chat.urls")),
+    path("ilustracoes/", include("ilustracoes.urls")),
 ]
 
 if settings.DEBUG:

@@ -17,6 +17,7 @@ from django.db import connection
 from django.utils import timezone
 
 from ai import services
+from ilustracoes import fluxo as fluxo_ilustracoes
 
 from . import video_avatar, video_montagem, video_slides, video_tts, video_utils
 
@@ -150,6 +151,7 @@ def gerar_video(video, profile=None, progresso=None):
             sub.gerado_em = timezone.now()
             sub.erro = ""
             sub.save(update_fields=["conteudo_md", "status", "gerado_em", "erro"])
+            fluxo_ilustracoes.agendar_sem_derrubar(sub)
 
     subs = [
         s

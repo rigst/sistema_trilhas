@@ -113,6 +113,11 @@ class Trilha(models.Model):
         CONCLUIDA = "concluida", "Concluída"
         ERRO = "erro", "Erro"
 
+    class PerfilVisual(models.TextChoices):
+        CONCEITUAL = "conceitual", "Conceitual (sem ilustrações)"
+        MISTO = "misto", "Misto (até 2 ilustrações por tópico)"
+        PRATICO = "pratico", "Prático (até 4 ilustrações por tópico)"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="trilhas"
     )
@@ -126,6 +131,15 @@ class Trilha(models.Model):
     # (a URL local não carrega o ID); permite não repetir foto ao trocar a capa.
     cover_pexels_id = models.PositiveBigIntegerField("foto Pexels (id)", null=True, blank=True)
     categoria = models.CharField("categoria", max_length=60, blank=True, db_index=True)
+    # Decidido pela IA no sumário: tema prático/visual (guache, culinária) pede
+    # ilustrações geradas no conteúdo; conceitual (programação, direito) fica
+    # no Mermaid e não gasta imagem. Ver ilustracoes/perfil.py.
+    perfil_visual = models.CharField(
+        "perfil visual",
+        max_length=10,
+        choices=PerfilVisual.choices,
+        default=PerfilVisual.CONCEITUAL,
+    )
     ativa = models.BooleanField("ativa", default=True, db_index=True)
 
     status = models.CharField(

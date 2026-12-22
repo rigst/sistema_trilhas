@@ -323,8 +323,72 @@ SYSTEM_ROTEIRO_VIDEO = (
     "entregar. Nada de introdução, recapitulação ou fecho por slide — vá direto "
     "ao ponto, cortando adjetivos, rodeios e frases de transição longas.\n"
     "- Cada narração deve fluir com a anterior, como um vídeo contínuo (sem repetir "
-    "saudações a cada slide)." + DEFESA_INJECAO
+    "saudações a cada slide).\n"
+    "- ILUSTRAÇÃO: uma seção pode trazer um marcador "
+    "{{ilustracao: descrição | legenda}}. NUNCA leia o marcador nem diga "
+    '"ilustração" ou "marcador": DESCREVA em voz o que a imagem mostra, a partir '
+    "da descrição (as cores, a ordem dos passos, o que está certo e o que está "
+    "errado), como um professor apontando para a figura." + DEFESA_INJECAO
 )
+
+# Critério do perfil visual da trilha, pedido no sumário (campo perfil_visual).
+# Decide se o conteúdo ganha ilustrações geradas por IA (ver ilustracoes/).
+CRITERIO_PERFIL_VISUAL = (
+    'Em "perfil_visual", classifique o quanto VER a execução é parte do '
+    'aprendizado deste tema: "pratico" quando o tema é uma habilidade manual, '
+    "corporal ou sensorial em que a pessoa aprende olhando a técnica, a cor, a "
+    "forma ou a posição (ex.: pintura em guache ou aquarela, desenho, "
+    "culinária, confeitaria, artesanato, costura, crochê, jardinagem, "
+    "aquarismo, marcenaria, maquiagem, esportes, yoga, instrumento musical na "
+    'prática, primeiros socorros, anatomia); "misto" quando o tema é '
+    "sobretudo teórico, mas tem partes em que ver ajuda de verdade (ex.: "
+    "fotografia, teoria musical, nutrição, biologia, astronomia, história da "
+    'arte, design de interiores); "conceitual" quando o aprendizado é de '
+    "ideias, regras, raciocínio ou código e um diagrama dá conta (ex.: "
+    "programação, SRE, bancos de dados, matemática, direito, economia, "
+    "filosofia, idiomas, gestão). Na dúvida entre dois, escolha o MENOS visual."
+)
+
+# Instrução do marcador de ilustração, anexada ao pedido do subtópico SÓ quando
+# o perfil visual da trilha é prático ou misto (ver ilustracoes/perfil.py). Em
+# trilha conceitual o prompt não fala de ilustração.
+INSTRUCAO_ILUSTRACAO = (
+    "\n\nILUSTRAÇÕES GERADAS POR IA (este tema é visual): onde VER a técnica "
+    "ensina mais que o texto, acrescente ao FINAL da seção, numa linha própria, "
+    "o marcador {{{{ilustracao: descrição detalhada | legenda curta}}}}. O sistema "
+    "gera uma imagem didática vertical (4:5) a partir da descrição. Regras:\n"
+    "- {quantidade} neste tópico, cada uma numa seção diferente, e só onde a "
+    "imagem trouxer informação que o texto não dá; NUNCA como decoração.\n"
+    "- Tipos que funcionam: cartela ou paleta de cores; mistura A + B = C; passo "
+    "a passo em 2 a 4 painéis numerados; certo x errado lado a lado; close da "
+    "técnica (pincelada, empunhadura, ponto de cozimento, textura); anatomia ou "
+    "posição do corpo.\n"
+    "- A descrição, em português, diz exatamente o que DEVE aparecer: as cores "
+    "pelo nome (ex.: azul ultramar + amarelo limão = verde vivo), a ordem dos "
+    "painéis, os materiais, o ângulo e o que diferencia o certo do errado. "
+    "Escreva de 2 a 4 frases, sem pedir estilo artístico (o sistema já define).\n"
+    '- Texto dentro da imagem: só rótulos curtos (1 a 3 palavras, ex.: "1", '
+    '"Certo", "Errado", nome da cor). Nada de frases.\n'
+    "- A legenda (até ~12 palavras) diz o que observar na imagem.\n"
+    "- Quando o que importa é ver um OBJETO REAL que existe em banco de fotos "
+    "(um instrumento, uma obra famosa, um lugar, um equipamento), use "
+    "{{{{foto: ...}}}} e não ilustração. Conceitos abstratos e fluxos continuam "
+    "no Mermaid.\n"
+    "Exemplo (de outro tema, só para o formato): {{{{ilustracao: Três painéis "
+    "numerados, vistos de cima, de um ovo frito numa frigideira preta: 1 clara "
+    "ainda transparente; 2 clara branca e firme com gema mole e brilhante; 3 "
+    "borda marrom e queimada com gema dura e opaca | O painel 2 é o ponto "
+    'certo do ovo frito}}}}"\n'
+    "O marcador abre com DUAS chaves e fecha com DUAS chaves."
+)
+
+# Quantas pedir, por perfil (entra no {quantidade} acima). Em tema prático a
+# imagem é o centro do aprendizado: pedir "no máximo" fazia o modelo parar em
+# uma só num tópico de cores.
+QUANTIDADE_ILUSTRACOES = {
+    "pratico": ("Este tema é PRÁTICO: inclua de 2 a {limite} ilustrações (no máximo {limite})"),
+    "misto": "Este tema é só em parte visual: no MÁXIMO {limite} ilustrações, e zero se nenhuma ensinar de verdade",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +424,7 @@ SCHEMA_SUMARIO = {
         "descricao": {"type": "string"},
         "emblema": {"type": "string"},
         "categoria": {"type": "string"},
+        "perfil_visual": {"type": "string", "enum": ["conceitual", "misto", "pratico"]},
         "objetivos": {"type": "array", "items": {"type": "string"}},
         "niveis": {
             "type": "array",
@@ -406,7 +471,15 @@ SCHEMA_SUMARIO = {
             },
         },
     },
-    "required": ["titulo", "descricao", "emblema", "categoria", "objetivos", "niveis"],
+    "required": [
+        "titulo",
+        "descricao",
+        "emblema",
+        "categoria",
+        "perfil_visual",
+        "objetivos",
+        "niveis",
+    ],
     "additionalProperties": False,
 }
 
