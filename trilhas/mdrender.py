@@ -1,6 +1,7 @@
 """Renderização de Markdown do conteúdo/exercícios, com callouts, destaque de
 sintaxe e diagramas Mermaid."""
 
+import hashlib
 import html
 import re
 
@@ -232,7 +233,10 @@ _ATTRS_PERMITIDOS = {
     "*": {"class", "title"},
     # data-src preserva a fonte do diagrama Mermaid em cards salvos; o SVG
     # renderizado e o data-processed são descartados e o cliente re-renderiza.
-    "div": {"data-src"},
+    "div": {"data-src", "data-ilustracao"},
+    # data-ilustracao liga o lugar reservado/figura ao estado no polling do
+    # leitor (ilustracoes/views.py); é só um prefixo de hash, nunca URL.
+    "figure": {"data-ilustracao"},
     # 'rel' é gerido por link_rel='noopener noreferrer' no nh3.clean.
     "a": {"href", "target"},
     "img": {"src", "alt", "loading", "width", "height"},
@@ -275,22 +279,32 @@ _CACHE_RENDER_TTL = 60 * 60 * 24 * 30
 # Versão do renderizador na chave: mudar a forma de renderizar (como a junção
 # das quebras moles nas caixas) não muda o gerado_em, e sem isto o HTML antigo
 # seguiria saindo do cache por até 30 dias.
-_RENDER_VERSAO = 2
+_RENDER_VERSAO = 3
 
 
 def render_subtopico(subtopico):
-    """render_md do conteúdo do subtópico, memorizado no Redis por (pk, gerado_em).
+    """render_md do conteúdo do subtópico, memorizado no Redis.
 
     Markdown + Pygments + regex + sanitização são caros e rodavam a cada request
-    sobre conteúdo que nunca muda. Cacheia o HTML final já seguro.
+    sobre conteúdo que nunca muda. Cacheia o HTML final já seguro. A chave leva
+    o estado das ilustrações por IA (pendente → pronta muda o HTML sem mudar o
+    texto; sem isto o lugar reservado ficaria congelado por 30 dias) e um hash
+    do texto (o botão "Gerar ilustrações" acrescenta marcadores sem mexer no
+    gerado_em, para não desatualizar o vídeo do nível).
     """
-    if not subtopico.conteudo_md:
+    from ilustracoes.marcador import assinatura, substituir_ilustracoes
+
+    texto = subtopico.conteudo_md
+    if not texto:
         return ""
     carimbo = subtopico.gerado_em.isoformat() if subtopico.gerado_em else "sem"
-    chave = f"md:v{_RENDER_VERSAO}:sub:{subtopico.pk}:{carimbo}"
+    estado = hashlib.sha1(
+        f"{texto}|{assinatura(texto)}".encode(), usedforsecurity=False
+    ).hexdigest()[:16]
+    chave = f"md:v{_RENDER_VERSAO}:sub:{subtopico.pk}:{carimbo}:{estado}"
     cached = cache.get(chave)
     if cached is not None:
         return mark_safe(cached)
-    html_out = render_md(subtopico.conteudo_md)
+    html_out = render_md(substituir_ilustracoes(texto))
     cache.set(chave, str(html_out), _CACHE_RENDER_TTL)
     return html_out

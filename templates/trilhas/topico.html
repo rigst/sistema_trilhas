@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load static md %}
+{% load static md ilustracoes_tags %}
 {% block title %}{{ subtopico.titulo }} · {{ nivel.titulo }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'css/ilustracoes.css' %}">{% endblock %}
 {% block body_class %}is-reader{% endblock %}
 {# O chat lê estes dados para saber sobre o que a dúvida é. #}
 {% block body_attrs %} data-trilha="{{ nivel.trilha.pk }}" data-subtopico="{{ subtopico.pk }}" data-subtopico-titulo="{{ subtopico.titulo }}"{% endblock %}
@@ -43,6 +44,7 @@
       <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
       <span class="pill">Tópico {{ passo }} de {{ total }}</span>
     </div>
+    {% if subtopico|pode_gerar_ilustracoes %}{% include "ilustracoes/_botao_gerar.html" %}{% endif %}
   </div>
 
   <!-- Leitor imersivo (tela cheia no modo Cards) -->
@@ -67,7 +69,7 @@
       </header>
 
       <div class="story-stage">
-        <article class="markdown-body" id="md-source">{{ conteudo_html }}</article>
+        <article class="markdown-body" id="md-source" data-ilustracoes-estado="{% url 'ilustracoes:estado' subtopico.pk %}">{{ conteudo_html }}</article>
         <button class="story-tap story-tap--l" type="button" tabindex="-1" aria-hidden="true"></button>
         <button class="story-tap story-tap--r" type="button" tabindex="-1" aria-hidden="true"></button>
       </div>
@@ -113,6 +115,7 @@
             <a class="btn btn-primary" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Concluir e praticar <svg class="ic" aria-hidden="true"><use href="#ic-sword"/></svg></a>
           {% endif %}
           <a class="btn btn-ghost" href="{% url 'trilhas:nivel' nivel.pk %}">Ver todos os tópicos</a>
+          {% if subtopico|pode_gerar_ilustracoes %}{% include "ilustracoes/_botao_gerar.html" %}{% endif %}
       {% if pergunta_retrieval %}
         </div>
       </div>
@@ -160,6 +163,7 @@
   {% include 'partials/poll.html' with poll_url=poll_url poll_status=subtopico.status %}
 {% elif subtopico.status == 'pronto' %}
 <script src="{% static 'js/deck.js' %}"></script>
+<script src="{% static 'js/ilustracoes.js' %}" defer></script>
 <script nonce="{{ request.csp_nonce }}">
 (() => {
   const root = document.getElementById("topico-root");

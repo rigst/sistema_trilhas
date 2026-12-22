@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/pygments.css' %}">
+    {% block head_extra %}{% endblock %}
     <script src="{% static 'js/acoes.js' %}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>

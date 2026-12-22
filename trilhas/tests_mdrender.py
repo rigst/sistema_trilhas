@@ -4,6 +4,8 @@ O texto vem da IA a partir de tema livre do usuário, então a allowlist do nh3 
 a fronteira de segurança da leitura: HTML cru nunca pode chegar ativo ao DOM.
 """
 
+from unittest import mock
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase
@@ -194,10 +196,17 @@ class RenderSubtopicoCacheTests(TestCase):
 
     def test_segunda_chamada_vem_do_cache(self):
         primeiro = render_subtopico(self.sub)
-        # Muda o texto sem mexer no carimbo: a chave é a mesma, o cache responde.
+        with mock.patch("trilhas.mdrender.render_md") as render:
+            self.assertEqual(render_subtopico(self.sub), primeiro)
+        render.assert_not_called()
+
+    def test_texto_trocado_sem_mexer_no_carimbo_invalida(self):
+        # O botão "Gerar ilustrações" acrescenta marcadores com update(), sem
+        # mexer no gerado_em: o hash do texto na chave pega a mudança.
+        render_subtopico(self.sub)
         Subtopico.objects.filter(pk=self.sub.pk).update(conteudo_md="# Trocado")
         self.sub.refresh_from_db()
-        self.assertEqual(render_subtopico(self.sub), primeiro)
+        self.assertIn("Trocado", render_subtopico(self.sub))
 
     def test_regerar_invalida_o_cache(self):
         render_subtopico(self.sub)
