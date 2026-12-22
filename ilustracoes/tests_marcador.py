@@ -38,6 +38,11 @@ class ExtrairTests(TestCase):
             [("céu escuro primeiro", "Passo 1")],
         )
 
+    def test_fechado_com_uma_chave_so_ainda_e_marcador(self):
+        # Visto na validação real: "{{ilustracao: ... | legenda}" (uma chave).
+        texto = "A {{ilustracao: azul + amarelo | Verde} B {{ilustracao: x}}"
+        self.assertEqual(extrair(texto), [("azul + amarelo", "Verde"), ("x", "")])
+
     def test_sem_legenda(self):
         self.assertEqual(extrair("{{ilustracao: pincel chato}}"), [("pincel chato", "")])
 
@@ -71,7 +76,7 @@ class SubstituirTests(TestCase):
         ilu = criar(Ilustracao.Status.PRONTA)
         saida = substituir_ilustracoes(TEXTO)
         self.assertNotIn("{{", saida)
-        self.assertIn('<figure class="ilustracao-ia">', saida)
+        self.assertIn('<figure class="ilustracao-ia" data-ilustracao=', saida)
         self.assertIn(f'src="{ilu.imagem.url}"', saida)
         self.assertIn('loading="lazy"', saida)
         self.assertIn('width="1080" height="1350"', saida)
@@ -110,7 +115,7 @@ class SubstituirTests(TestCase):
     def test_html_sobrevive_ao_render_sanitizado(self):
         ilu = criar(Ilustracao.Status.PRONTA)
         html = str(render_md(substituir_ilustracoes(TEXTO)))
-        self.assertIn('<figure class="ilustracao-ia">', html)
+        self.assertIn('<figure class="ilustracao-ia" data-ilustracao=', html)
         self.assertIn(f'src="{ilu.imagem.url}"', html)
         self.assertIn('loading="lazy"', html)
         self.assertIn("<figcaption>", html)

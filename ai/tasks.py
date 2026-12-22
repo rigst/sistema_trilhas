@@ -3,6 +3,8 @@
 from celery import shared_task
 from django.utils import timezone
 
+from ilustracoes import fluxo as fluxo_ilustracoes
+
 from . import services
 
 # A API da Anthropic pode falhar por transientes (overloaded, rate limit, rede).
@@ -108,6 +110,7 @@ def task_gerar_subtopico(self, subtopico_id):
         sub.gerado_em = timezone.now()
         sub.erro = ""
         sub.save(update_fields=["conteudo_md", "status", "gerado_em", "erro"])
+        fluxo_ilustracoes.agendar_sem_derrubar(sub)
         _disparar_retrieval(sub)
     except Exception as exc:
         if _ultima_tentativa(self):
