@@ -1,0 +1,8 @@
+# Exceções pontuais do pip-audit (rigst/ci RUNBOOK 9.6). Cada uma vale no
+# máximo 30 dias: vencida, o CI volta a reprovar.
+
+[[excecao]]
+id = "CVE-2026-137940"
+pacote = "pillow"
+motivo = "Falha no ImageMath, que o app não usa; sem versão corrigida no PyPI em 22/12/2026."
+expira = 2027-01-21
