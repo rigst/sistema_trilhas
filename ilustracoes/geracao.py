@@ -46,12 +46,13 @@ def custo_por_imagem():
 
 def para_webp(dados: bytes):
     """(bytes WEBP, largura, altura), redimensionado para LARGURA de largura."""
-    with Image.open(io.BytesIO(dados)) as img:
-        img = img.convert("RGB")
-        altura = round(img.height * LARGURA / img.width)
-        img = img.resize((LARGURA, altura), Image.Resampling.LANCZOS)
-        saida = io.BytesIO()
-        img.save(saida, "WEBP", quality=QUALIDADE_WEBP, method=6)
+    with Image.open(io.BytesIO(dados)) as original:
+        rgb = original.convert("RGB")
+    altura = round(rgb.height * LARGURA / rgb.width)
+    saida = io.BytesIO()
+    rgb.resize((LARGURA, altura), Image.Resampling.LANCZOS).save(
+        saida, "WEBP", quality=QUALIDADE_WEBP, method=6
+    )
     return saida.getvalue(), LARGURA, altura
 
 

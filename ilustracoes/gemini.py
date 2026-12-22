@@ -93,7 +93,7 @@ def _uma_chamada(prompt, aspect):
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "x-goog-api-key": settings.GEMINI_API_KEY,
+            "x-goog-api-key": getattr(settings, "GEMINI_API_KEY", ""),
             "User-Agent": "sistema_trilhas/1.0",
         },
     )
@@ -120,7 +120,7 @@ def gerar_imagem(prompt: str, aspect: str = "4:5") -> bytes:
     """
     if not ligado():
         raise GeminiErro("GEMINI_API_KEY não configurada")
-    ultimo = None
+    ultimo = GeminiErro("nenhuma tentativa feita", transitorio=True)
     for tentativa in range(1, TENTATIVAS + 1):
         try:
             return _extrair_imagem(_uma_chamada(prompt, aspect))

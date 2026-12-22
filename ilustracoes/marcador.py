@@ -29,7 +29,7 @@ def extrair(texto):
     """[(descrição, legenda)] dos primeiros MAX_POR_SUBTOPICO marcadores."""
     if not texto or "{{" not in texto:
         return []
-    itens = []
+    itens: list[tuple[str, str]] = []
     for m in MARCADOR_RE.finditer(texto):
         if len(itens) == MAX_POR_SUBTOPICO:
             break
