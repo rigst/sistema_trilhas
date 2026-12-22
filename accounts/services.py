@@ -25,6 +25,8 @@ def criar_visitante():
     profile.is_visitor = True
     profile.quota_tokens_mes = getattr(settings, "QUOTA_TOKENS_VISITOR", 300_000)
     profile.chat_quota_tokens_mes = getattr(settings, "QUOTA_CHAT_TOKENS_VISITOR", 40_000)
+    # Ilustração é paga por imagem e o visitante é anônimo: zero, sem env.
+    profile.imagens_mes = 0
     horas = getattr(settings, "VISITOR_EXPIRY_HOURS", 48)
     profile.expires_at = timezone.now() + timedelta(hours=horas)
     profile.save(
@@ -32,6 +34,7 @@ def criar_visitante():
             "is_visitor",
             "quota_tokens_mes",
             "chat_quota_tokens_mes",
+            "imagens_mes",
             "expires_at",
         ]
     )
