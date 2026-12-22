@@ -39,7 +39,7 @@ jobs:
     with:
       python-version: "3.12"
       django-settings-module: config.settings.production
-      source-paths: "accounts ai avaliacoes chat config legal trilhas"
+      source-paths: "accounts ai avaliacoes chat config ilustracoes legal trilhas"
 
       # Os testes rodam em config.settings.test: os de development (Celery
       # eager, sessões em banco) com o banco trocado por PostgreSQL, o mesmo

@@ -27,6 +27,11 @@ class Profile(models.Model):
     chat_tokens_usados_mes = models.BigIntegerField("tokens do chat no mês", default=0)
     chat_quota_tokens_mes = models.BigIntegerField("quota mensal do chat", default=0)
 
+    # Balde de ilustrações por IA, contado em imagens: cada uma é paga ao
+    # Gemini por unidade. Também zera na virada de quota_ref.
+    imagens_mes = models.PositiveIntegerField("quota mensal de ilustrações", default=0)
+    imagens_usadas_mes = models.PositiveIntegerField("ilustrações geradas no mês", default=0)
+
     custo_acumulado = models.DecimalField(
         "custo acumulado (USD)", max_digits=12, decimal_places=4, default=0
     )
@@ -68,11 +73,13 @@ class Profile(models.Model):
         if (self.quota_ref.year, self.quota_ref.month) != (hoje.year, hoje.month):
             self.tokens_usados_mes = 0
             self.chat_tokens_usados_mes = 0
+            self.imagens_usadas_mes = 0
             self.quota_ref = hoje
             self.save(
                 update_fields=[
                     "tokens_usados_mes",
                     "chat_tokens_usados_mes",
+                    "imagens_usadas_mes",
                     "quota_ref",
                     "atualizado_em",
                 ]
@@ -109,6 +116,40 @@ class Profile(models.Model):
             return 0
         self._rollover_se_novo_mes()
         return min(round(self.chat_tokens_usados_mes / self.chat_quota_tokens_mes * 100), 100)
+
+    @property
+    def imagens_restantes(self):
+        self._rollover_se_novo_mes()
+        if self.is_visitor:
+            return 0
+        return max(self.imagens_mes - self.imagens_usadas_mes, 0)
+
+    def consumir_imagem(self):
+        """Reserva uma ilustração do balde do mês. True se havia saldo.
+
+        Atômico (o filtro e o incremento são um UPDATE só): duas tasks no
+        mesmo perfil não passam juntas do teto. Visitante nunca tem saldo,
+        mesmo que alguém edite o limite dele no admin.
+        """
+        self._rollover_se_novo_mes()
+        if self.is_visitor:
+            return False
+        atualizados = Profile.objects.filter(
+            pk=self.pk, imagens_usadas_mes__lt=models.F("imagens_mes")
+        ).update(
+            imagens_usadas_mes=models.F("imagens_usadas_mes") + 1,
+            atualizado_em=timezone.now(),
+        )
+        self.refresh_from_db(fields=["imagens_usadas_mes"])
+        return bool(atualizados)
+
+    def devolver_imagem(self):
+        """Desfaz um consumir_imagem() que não virou pedido (corrida no cache)."""
+        Profile.objects.filter(pk=self.pk, imagens_usadas_mes__gt=0).update(
+            imagens_usadas_mes=models.F("imagens_usadas_mes") - 1,
+            atualizado_em=timezone.now(),
+        )
+        self.refresh_from_db(fields=["imagens_usadas_mes"])
 
     # Baldes de tokens: "geral" é a quota que gera trilhas e avaliações; "chat"
     # é a do widget de dúvidas. O custo em dólar soma nos dois casos, porque é

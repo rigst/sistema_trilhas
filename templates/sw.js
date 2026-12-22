@@ -1,5 +1,10 @@
 {% load static %}/* Service worker do Trilhas: instalável + offline básico.
    - /static/  → cache-first (arquivos versionados por hash, imutáveis).
+   - /media/ilustracoes/ → cache-first num cache à parte (CACHE_ILUSTRACOES),
+     com teto de entradas. Cada arquivo nasce com nome novo (hash do pedido +
+     sufixo aleatório) e nunca é reescrito, e ilustração não é dado pessoal:
+     a mesma imagem serve a qualquer usuário, então este cache não precisa ser
+     limpo na troca de dono. Demais arquivos de /media/ passam direto.
    - navegação → network-first; offline, serve a última versão vista da página
      (tópicos já abertos funcionam sem internet) e, na falta, a página offline.
    - telas comuns (TELAS_COMUNS) → network-first com prazo: se a rede não
@@ -19,6 +24,9 @@
 const VERSAO = "v4";
 const CACHE_ESTATICO = "trilhas-static-" + VERSAO;
 const CACHE_PAGINAS = "trilhas-pages-" + VERSAO;
+const CACHE_ILUSTRACOES = "trilhas-ilustracoes-v1";
+const PREFIXO_ILUSTRACOES = "/media/ilustracoes/";
+const MAX_ILUSTRACOES = 200;
 const OFFLINE_URL = "{% url 'offline' %}";
 
 const PRECACHE = [
@@ -75,7 +83,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const manter = [CACHE_ESTATICO, CACHE_PAGINAS];
+  const manter = [CACHE_ESTATICO, CACHE_PAGINAS, CACHE_ILUSTRACOES];
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => !manter.includes(k)).map((k) => caches.delete(k))))
@@ -202,6 +210,27 @@ async function telaComum(event, req) {
   return resposta;
 }
 
+// Ilustração por IA: cache-first. Ao guardar uma nova, as mais antigas saem
+// até o cache voltar a MAX_ILUSTRACOES (cache.keys() vem em ordem de inserção).
+async function ilustracao(event, req) {
+  const cache = await caches.open(CACHE_ILUSTRACOES);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const resp = await fetch(req);
+  if (resp.ok) {
+    const copia = resp.clone();
+    event.waitUntil(
+      cache.put(req, copia)
+        .then(() => cache.keys())
+        .then((chaves) => Promise.all(
+          chaves.slice(0, Math.max(chaves.length - MAX_ILUSTRACOES, 0)).map((k) => cache.delete(k))
+        ))
+        .catch(() => {})
+    );
+  }
+  return resp;
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -226,6 +255,11 @@ self.addEventListener("fetch", (event) => {
         return resp;
       }))
     );
+    return;
+  }
+
+  if (url.pathname.startsWith(PREFIXO_ILUSTRACOES)) {
+    event.respondWith(ilustracao(event, req));
     return;
   }
 
