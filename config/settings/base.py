@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "ai",
     "chat",
     "legal",
+    "ilustracoes",
 ]
 
 MIDDLEWARE = [
@@ -307,6 +308,22 @@ AI_PRICES = {
 # Quotas mensais (tokens) — usuário comum e visitante
 QUOTA_TOKENS_DEFAULT = int(os.getenv("QUOTA_TOKENS_DEFAULT", "3000000"))
 QUOTA_TOKENS_VISITOR = int(os.getenv("QUOTA_TOKENS_VISITOR", "300000"))
+
+# ==============================================================================
+# Ilustrações por IA (Gemini gera, Claude audita): ver ilustracoes/
+# ==============================================================================
+
+# Sem a chave a feature inteira fica desligada: nenhum pedido é registrado e os
+# marcadores {{ilustracao: ...}} somem do texto. A chave vai sempre no
+# cabeçalho x-goog-api-key, nunca na URL (a URL aparece em log).
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+AI_MODEL_IMAGEM = os.getenv("AI_MODEL_IMAGEM", "gemini-3.1-flash-image")
+# Balde próprio, em imagens (não em tokens): uma imagem custa o mesmo que
+# ~25 mil tokens de texto, e misturar as unidades esconderia isso. Visitante
+# fica sempre com zero (accounts/services.py:criar_visitante).
+QUOTA_IMAGENS_MES = int(os.getenv("QUOTA_IMAGENS_MES", "60"))
+# Custo estimado de UMA geração (a regeração após reprovação conta de novo).
+CUSTO_IMAGEM_USD = os.getenv("CUSTO_IMAGEM_USD", "0.07")
 
 # ==============================================================================
 # Chat de dúvidas (widget flutuante)
