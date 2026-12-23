@@ -8,7 +8,7 @@
 {% block content %}
 {% if trilha.status == 'gerando_sumario' %}
   {# 28: a IA traçando o caminho. #}
-  <section class="bl esc" role="status" aria-live="polite">
+  <section class="bl esc" aria-live="polite">
     {% cena_espera 0.55 %}
     <div class="in">
       <h1>Montando sua trilha</h1>
@@ -69,11 +69,7 @@
         </form>
       {% endif %}
     </div>
-    <ol class="nv-lista">
-      {% for nivel in trilha.niveis.all %}
-        {% include 'trilhas/_nivel_linha.html' %}
-      {% endfor %}
-    </ol>
+    {% include 'trilhas/_niveis.html' %}
     {% if trilha.objetivos %}
       <ul class="objetivos">{% for o in trilha.objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
     {% endif %}

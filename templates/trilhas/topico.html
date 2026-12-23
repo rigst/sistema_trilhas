@@ -29,7 +29,7 @@
       <span class="q r">Tópico {{ passo }} de {{ total }}</span>
     </div>
   </div>
-  <section class="qs" role="status" aria-live="polite">
+  <section class="qs" aria-live="polite">
     <h1 class="fim">{{ subtopico.titulo }}</h1>
     <p class="src">Escrevendo este tópico. Leva alguns segundos, e o próximo tópico já começa a ser preparado enquanto você lê.</p>
     <div class="sk sk-92"></div><div class="sk"></div><div class="sk sk-70"></div><div class="sk sk-86 sk-par"></div><div class="sk sk-58"></div>
@@ -45,10 +45,10 @@
         <a class="back" href="{% url 'trilhas:nivel' nivel.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ nivel.titulo }}</a>
         <span class="q d tit">Tópico {{ passo }}, {{ subtopico.titulo }}</span>
         <span class="r"></span>
-        <div class="seg mode-toggle" role="group" aria-label="Modo de leitura">
+        <fieldset class="seg mode-toggle" aria-label="Modo de leitura">
           <button type="button" data-mode="cards">Cards</button>
           <button type="button" data-mode="artigo">Artigo</button>
-        </div>
+        </fieldset>
         <button type="button" class="ic d" data-abre-aparencia aria-controls="aparencia" aria-label="Tamanho do texto e tema">Aa</button>
         <button type="button" class="ic so-cards" id="autoplay-btn" data-abre-painel="autoplay-panel" aria-controls="autoplay-panel" aria-label="Passagem automática"><svg class="ic-svg" aria-hidden="true"><use href="#ic-play"/></svg></button>
         <button type="button" class="ic so-cards sc-save" aria-pressed="false" aria-label="Salvar card"><svg class="ic-svg" width="20" height="20" aria-hidden="true"><use href="#i-salvar"/></svg><span class="d">Salvar</span></button>

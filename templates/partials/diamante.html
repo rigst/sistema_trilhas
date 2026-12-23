@@ -1,9 +1,9 @@
 {# Ganhou diamante (36). Fica até o toque em Continuar, Esc ou clique fora (base.js). #}
 <div class="veu aberto" id="diamante-fx" data-veu>
-  <div class="dl gm" role="dialog" aria-modal="true" aria-labelledby="diamante-titulo" tabindex="-1">
+  <dialog class="dl gm" aria-modal="true" aria-labelledby="diamante-titulo" tabindex="-1" open>
     <svg class="gema" width="88" height="88" aria-hidden="true"><use href="#i-diamante"/></svg>
     <h2 id="diamante-titulo">Você ganhou {% if diamantes_ganhos == 1 %}um diamante{% else %}{{ diamantes_ganhos }} diamantes{% endif %}</h2>
     <p>Agora são {{ diamantes }}. Cada um cria uma trilha nova.</p>
     <div class="ft"><button type="button" class="btn" data-fecha-veu>Continuar</button></div>
-  </div>
+  </dialog>
 </div>

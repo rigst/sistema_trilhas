@@ -11,7 +11,7 @@
 {% block content %}
 {% if avaliacao.status == 'gerando' %}
   {# 21: preparando a avaliação. #}
-  <section class="bl esc" role="status" aria-live="polite">
+  <section class="bl esc" aria-live="polite">
     {% cena_espera 0.42 %}
     <div class="in">
       <h1>Preparando sua avaliação</h1>
@@ -20,7 +20,7 @@
   </section>
 
 {% elif avaliacao.status == 'corrigindo' %}
-  <section class="bl esc" role="status" aria-live="polite">
+  <section class="bl esc" aria-live="polite">
     {% cena_espera 0.42 %}
     <div class="in">
       <h1>Corrigindo suas respostas</h1>

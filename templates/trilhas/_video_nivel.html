@@ -11,7 +11,7 @@
   </div>
 {% elif video and video.status == 'gerando' %}
   <h2 class="h2-video">Vídeo do nível</h2>
-  <div class="pr" id="video-box" role="status" data-poll="{% url 'trilhas:video_status' nivel.pk %}">
+  <div class="pr" id="video-box" aria-live="polite" data-poll="{% url 'trilhas:video_status' nivel.pk %}">
     <div><b id="tv-etapa">{{ video.etapa|default:"Preparando" }}</b><span id="tv-pct">{{ video.progresso_pct }}%</span></div>
     <progress id="tv-bar" max="100" value="{{ video.progresso_pct }}" aria-label="Progresso do vídeo"></progress>
     <div class="q"><span id="tv-decorrido"></span><span id="tv-restante"></span></div>

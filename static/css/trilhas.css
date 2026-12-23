@@ -18,6 +18,10 @@ h1,h2,h3{margin:0;font-family:'National Park',system-ui,sans-serif;font-weight:6
 h1{font-size:56px;line-height:1.04}
 h2{font-size:28px;line-height:1.2}
 button{font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;border:0;padding:0;cursor:pointer}
+/* <dialog> e <fieldset> nativos (acessibilidade) sem o visual do navegador: quem
+   posiciona e pinta é a classe de cada painel. */
+dialog{position:static;inset:auto;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:inherit}
+fieldset{border:0;margin:0;padding:0;min-width:0}
 img,svg{max-width:100%}
 code{font:400 16px 'Geist Mono',ui-monospace,monospace;background:var(--chip);padding:2px 4px;border-radius:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -3,6 +3,6 @@
 {% for documento in documentos %}
   <section class="bx">
     <h2>{{ documento.titulo }}, versão {{ documento.versao }}</h2>
-    <div class="legal-texto" tabindex="0" role="region" aria-label="{{ documento.titulo }}: texto completo">{{ documento.corpo_html|com_ancoras }}</div>
+    <section class="legal-texto" tabindex="0" aria-label="{{ documento.titulo }}: texto completo">{{ documento.corpo_html|com_ancoras }}</section>
   </section>
 {% endfor %}

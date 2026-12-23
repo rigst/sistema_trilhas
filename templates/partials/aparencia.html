@@ -2,18 +2,18 @@
 Aparência (18): tema e tamanho do texto. Os nomes dos temas e a chave
 `trilhas-theme` são os de sempre; o tamanho fica em `trilhas-fscale`.
 {% endcomment %}
-<section class="pa" id="aparencia" role="dialog" aria-label="Aparência" hidden>
+<dialog class="pa" id="aparencia" aria-label="Aparência" open hidden>
   <div class="pa-topo"><h2>Tema</h2><button type="button" aria-label="Fechar" data-fecha-painel><svg class="ic-svg" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="tm" role="group" aria-label="Tema de cores">
+  <fieldset class="tm" aria-label="Tema de cores">
     <button type="button" class="tm-escuro" data-theme-set="escuro"><b>Aa</b><span>Escuro</span></button>
     <button type="button" class="tm-claro" data-theme-set="claro"><b>Aa</b><span>Claro</span></button>
     <button type="button" class="tm-papel" data-theme-set="papel"><b>Aa</b><span>Papel</span></button>
     <button type="button" class="tm-preto" data-theme-set="preto"><b>Aa</b><span>Preto</span></button>
-  </div>
+  </fieldset>
   <h2>Tamanho do texto</h2>
-  <div class="tz" role="group" aria-label="Tamanho do texto">
+  <fieldset class="tz" aria-label="Tamanho do texto">
     <button type="button" class="btn2 tz-menor" data-font="dec" aria-label="Diminuir">A</button>
     <span data-font-valor aria-live="polite">100%</span>
     <button type="button" class="btn2 tz-maior" data-font="inc" aria-label="Aumentar">A</button>
-  </div>
-</section>
+  </fieldset>
+</dialog>

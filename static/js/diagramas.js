@@ -5,6 +5,10 @@
 (() => {
   const SRC = document.body.dataset.mermaid;
   const sobra = { useMaxWidth: false };
+  // Código do diagrama (data-fonte), guardado antes do mermaid trocá-lo pelo
+  // SVG. Cards salvos antes guardavam em data-src: lido como reserva. O
+  // sanitizador dos cards salvos preserva os dois (trilhas/mdrender.py).
+  const fonte = (n) => n.dataset.fonte || n.dataset.src || n.textContent;
 
   const abrirDiagrama = (svg) => {
     const modal = document.createElement("div");
@@ -30,7 +34,7 @@
   const ajustar = (n) => {
     const svg = n.querySelector("svg");
     if (!svg || svg.querySelector(".error-icon, .error-text")) {
-      console.warn("[mermaid] diagrama não renderizado:", n.dataset.src || n.textContent);
+      console.warn("[mermaid] diagrama não renderizado:", fonte(n));
       n.innerHTML = '<span class="mermaid-err-msg">Diagrama indisponível</span>';
       return;
     }
@@ -69,10 +73,10 @@
       flowchart: sobra, sequence: sobra, timeline: sobra, mindmap: sobra, pie: sobra, journey: sobra, gantt: sobra,
     });
     let nos = Array.from((escopo || document).querySelectorAll(".mermaid"));
-    if (!forcar) nos = nos.filter((n) => !n.hasAttribute("data-processed"));
+    if (!forcar) nos = nos.filter((n) => !("processed" in n.dataset));
     nos = nos.filter((n) => n.offsetParent !== null);
     if (!nos.length) return;
-    nos.forEach((n) => { n.removeAttribute("data-processed"); n.textContent = n.dataset.src || n.textContent; });
+    nos.forEach((n) => { delete n.dataset.processed; n.textContent = fonte(n); });
     window.mermaid.run({ nodes: nos, suppressErrors: true }).then(() => nos.forEach(ajustar)).catch(() => {});
   };
 
@@ -81,7 +85,7 @@
     const alvo = escopo || document;
     const diagramas = alvo.querySelectorAll(".mermaid");
     if (!diagramas.length || !SRC) return Promise.resolve(false);
-    diagramas.forEach((d) => { if (!d.dataset.src) d.dataset.src = d.textContent; });
+    diagramas.forEach((d) => { d.dataset.fonte = fonte(d); });
     if (window.mermaid) { window.__mermaidRefresh(alvo, true); return Promise.resolve(true); }
     promessa ||= new Promise((ok, falha) => {
       const s = document.createElement("script");

@@ -12,11 +12,11 @@ dia e a cota de IA. Sem JS, os cards aparecem todos em sequência.
         <p class="src">{{ nivel.trilha.titulo }}, {{ nivel.titulo }}</p>
         {% if questao %}
           <div class="fc-enunciado markdown-body">{{ questao.enunciado }}</div>
-          <div role="group" aria-label="Alternativas">
+          <fieldset class="ops" aria-label="Alternativas">
             {% for a in questao.alternativas|slice:":4" %}
               <button type="button" class="op" data-letra="{{ a.letra|upper }}"><i>{{ a.letra|upper }}</i><span class="markdown-body">{{ a.texto|md_inline }}</span></button>
             {% endfor %}
-          </div>
+          </fieldset>
           <div class="vr" hidden>
             <p class="fc-resultado" aria-live="polite"></p>
             {% if questao.explicacao %}<div class="markdown-body">{{ questao.explicacao }}</div>{% endif %}

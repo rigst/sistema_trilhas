@@ -11,7 +11,7 @@
 {% block content %}
 {% if lista.status == 'gerando' %}
   {# Espera: o desenho da 28 com o texto do app. #}
-  <section class="bl esc" role="status" aria-live="polite">
+  <section class="bl esc" aria-live="polite">
     {% cena_espera 0.42 %}
     <div class="in">
       <h1>Gerando exercícios</h1>

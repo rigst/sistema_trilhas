@@ -131,3 +131,18 @@ class CertificadoPdfTests(TestCase):
         self.assertTrue(pdf.startswith(b"%PDF"))
         # A foto dentro do SVG vira um XObject de imagem no PDF.
         self.assertIn(b"/Subtype /Image", pdf)
+
+
+class CardSalvoDiagramaTests(TestCase):
+    """O card salvo guarda a fonte do Mermaid para redesenhar o diagrama."""
+
+    def test_sanitizador_preserva_a_fonte_nova_e_a_antiga(self):
+        from trilhas.mdrender import _sanitizar
+
+        html = _sanitizar(
+            '<div class="mermaid" data-fonte="graph TD; A--&gt;B" data-processed="true">svg</div>'
+            '<div class="mermaid" data-src="graph LR; C--&gt;D">svg</div>'
+        )
+        self.assertIn('data-fonte="graph TD; A--&gt;B"', html)
+        self.assertIn('data-src="graph LR; C--&gt;D"', html)
+        self.assertNotIn("data-processed", html)

@@ -22,6 +22,7 @@
 .ask .markdown-body{font-size:18px}
 .op{display:flex;gap:16px;align-items:center;width:100%;min-height:48px;padding:8px 16px;border:1px solid var(--bd);border-radius:4px;background:var(--paper);margin-top:8px;line-height:1.35}
 .op i{font:700 18px 'National Park',system-ui,sans-serif}
+.ops>.op:first-child{margin-top:0}
 .op.certa{border:2px solid var(--way);background:var(--sel)}
 .op.errada{border:2px solid var(--no);background:var(--nobg)}
 .op:disabled{opacity:1;cursor:default}

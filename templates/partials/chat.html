@@ -4,7 +4,7 @@ Chat de dúvidas (16, 17): painel à direita, por cima da página. Quem abre sã
 os botões com data-chat-abrir (menu lateral, barra do topo no celular e barra
 do leitor). Os ids são os que static/js/chat.js e os testes usam.
 {% endcomment %}
-<section class="ch" id="chat-painel" role="dialog" aria-labelledby="chat-titulo"
+<dialog class="ch" id="chat-painel" aria-labelledby="chat-titulo" open
      data-enviar="{% url 'chat:enviar' %}"
      data-historico="{% url 'chat:historico' %}"
      data-limpar="{% url 'chat:limpar' %}"
@@ -33,7 +33,7 @@ do leitor). Os ids são os que static/js/chat.js e os testes usam.
     </p>
   </div>
 
-  <div class="fl chat-lista" id="chat-lista" role="list" aria-label="Conversas salvas" hidden></div>
+  <ul class="fl chat-lista" id="chat-lista" aria-label="Conversas salvas" hidden></ul>
 
   <form class="wr" id="chat-form">
     <label class="vh" for="chat-pergunta">Sua dúvida</label>
@@ -42,5 +42,5 @@ do leitor). Os ids são os que static/js/chat.js e os testes usam.
     <button type="submit" class="btn" id="chat-enviar">Perguntar</button>
   </form>
   <p class="chat-rodape" id="chat-rodape"></p>
-</section>
+</dialog>
 <script src="{% static 'js/chat.js' %}" defer></script>
