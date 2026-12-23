@@ -1,0 +1,53 @@
+{% load md %}
+{% comment %}
+"Para lembrar hoje" (01, 03): revisão espaçada devida, uma por vez, o quiz do
+dia e a cota de IA. Sem JS, os cards aparecem todos em sequência.
+{% endcomment %}
+<div class="ask" id="feed-hoje">
+  {% if feed_revisao %}
+    {% csrf_token %}
+    <div class="hd"><h2>Para lembrar hoje</h2><span class="q" data-contador>1 de {{ feed_revisao|length }}</span></div>
+    {% for item in feed_revisao %}{% with nivel=item.nivel questao=item.questao %}
+      <article class="flashcard" data-url="{% url 'avaliacoes:revisao_rapida' nivel.pk %}"{% if questao %} data-gabarito="{{ questao.gabarito }}"{% endif %} data-indice="{{ forloop.counter }}">
+        <p class="src">{{ nivel.trilha.titulo }}, {{ nivel.titulo }}</p>
+        {% if questao %}
+          <div class="fc-enunciado markdown-body">{{ questao.enunciado }}</div>
+          <div role="group" aria-label="Alternativas">
+            {% for a in questao.alternativas|slice:":4" %}
+              <button type="button" class="op" data-letra="{{ a.letra|upper }}"><i>{{ a.letra|upper }}</i><span class="markdown-body">{{ a.texto|md_inline }}</span></button>
+            {% endfor %}
+          </div>
+          <div class="vr" hidden>
+            <p class="fc-resultado" aria-live="polite"></p>
+            {% if questao.explicacao %}<div class="markdown-body">{{ questao.explicacao }}</div>{% endif %}
+          </div>
+        {% else %}
+          <p>O que você lembra de "{{ nivel.titulo }}"? Tente responder de cabeça antes de virar o card.</p>
+          <button type="button" class="btn2 fc-virar">Virar o card</button>
+          <div class="vr" hidden>
+            {% if nivel.resumo %}<p>{{ nivel.resumo }}</p>{% endif %}
+            <ul class="fc-topicos">{% for s in nivel.subtopicos.all %}<li>{{ s.titulo }}</li>{% endfor %}</ul>
+            <div class="acoes"><button type="button" class="btn2 fc-btn" data-resposta="rever">Preciso rever</button><button type="button" class="btn2 fc-btn" data-resposta="lembrei">Lembrei bem</button></div>
+          </div>
+        {% endif %}
+        <p class="fc-feito" aria-live="polite" hidden></p>
+        <button type="button" class="btn2 fc-proxima" hidden>Próxima</button>
+      </article>
+    {% endwith %}{% endfor %}
+  {% endif %}
+
+  {% if pode_revisar and not quiz_feito_hoje %}
+    <div class="qz">
+      <h2>Quiz do dia</h2>
+      <p>Perguntas rápidas sobre o que você já concluiu. Um deck de questões misturando suas trilhas, e a revisão espaçada se reagenda sozinha.</p>
+      <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}<button type="submit" class="btn2">Começar o quiz</button></form>
+    </div>
+  {% endif %}
+
+  {% if quota and quota.pct >= 70 %}
+    <div class="ct">
+      <p><b>{% if quota.is_visitor %}Cota de visitante{% else %}Cota de IA deste mês{% endif %}: {{ quota.pct }}% usada</b></p>
+      <progress max="100" value="{{ quota.pct }}" aria-label="Cota de IA usada"></progress>
+    </div>
+  {% endif %}
+</div>

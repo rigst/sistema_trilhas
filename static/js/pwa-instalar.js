@@ -58,6 +58,10 @@
     banner.querySelectorAll("[data-pwa-variante]").forEach((el) => {
       el.hidden = el.dataset.pwaVariante !== variante;
     });
+    // O botão de instalar só funciona onde há o prompt do navegador.
+    banner.querySelectorAll("[data-pwa-acao]").forEach((el) => {
+      el.hidden = el.dataset.pwaAcao !== variante;
+    });
     banner.hidden = false;
   };
   const esconder = () => { banner.hidden = true; };

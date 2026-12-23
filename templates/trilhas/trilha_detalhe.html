@@ -1,174 +1,88 @@
 {% extends "base.html" %}
+{% load static montanha %}
 {% block title %}{{ trilha.titulo|default:"Trilha" }} · Trilhas de Estudo{% endblock %}
 {# O chat é da trilha inteira: toda página dela diz qual é. #}
 {% block body_attrs %} data-trilha="{{ trilha.pk }}"{% endblock %}
+{% block body_class %}{% if trilha.status == 'gerando_sumario' or trilha.status == 'erro' %}t-bl{% else %}t-trilha{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page">
 {% if trilha.status == 'gerando_sumario' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Montando sua trilha…</h2>
-    <p class="sub" style="margin:.4rem auto 1.3rem">A IA está desenhando os níveis, do básico ao avançado, com base no seu tema e nas suas respostas.</p>
-    <div class="pbar"><i></i></div>
-    <div class="steps" style="justify-content:center"><span class="done">✓ Respostas analisadas</span><span class="now">Estruturando níveis</span><span>Definindo títulos</span></div>
-  </div>
+  {# 28: a IA traçando o caminho. #}
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.55 %}
+    <div class="in">
+      <h1>Montando sua trilha</h1>
+      <p>A IA está desenhando os níveis, do básico ao avançado, com base no seu tema e nas suas respostas.</p>
+      <ul class="et">
+        <li><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-feito"/></svg>Respostas analisadas</li>
+        <li class="ag"><i></i>Estruturando níveis</li>
+        <li class="es"><i></i>Definindo títulos</li>
+      </ul>
+    </div>
+  </section>
 
 {% elif trilha.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Algo deu errado</h2>
-    <p class="sub" style="margin:.4rem auto 1.3rem">{{ trilha.erro|default:"Não foi possível gerar a trilha." }}</p>
-    <a class="btn btn-ghost" href="{% url 'dashboard' %}">Voltar</a>
-  </div>
+  {# 29: o caminho não fechou. #}
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Algo deu errado</h1>
+      <p>{{ trilha.erro|default:"Não foi possível gerar a trilha." }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'dashboard' %}">Voltar às minhas trilhas</a></div>
+    </div>
+  </section>
 
 {% else %}
-  {% if trilha.cover_url %}
-  <div class="trilha-hero" role="img" aria-label="Capa da trilha {{ trilha.titulo }}">
-    <div class="trilha-hero-blur" style="background-image:url('{{ trilha.cover_url }}')" aria-hidden="true"></div>
-    <div class="trilha-hero-foto" style="background-image:url('{{ trilha.cover_url }}')"></div>
-  </div>
-  {% endif %}
-  <header class="trilha-head{% if trilha.cover_url %} com-foto{% endif %}">
-    <div class="trilha-kicker">
-      <span class="trilha-cat">{{ trilha.categoria_display }}</span>
-      <span class="status-badge status-badge--{{ trilha.status }}">{{ trilha.get_status_display }}</span>
-      {% if not trilha.ativa %}<span class="status-badge status-badge--off">Desativada</span>{% endif %}
-    </div>
-    <div>
-      <h1 class="trilha-titulo">{{ trilha.titulo }}</h1>
-      <span class="trilha-fio" aria-hidden="true"></span>
-      {% if trilha.descricao %}<p class="sub trilha-desc">{{ trilha.descricao }}</p>{% endif %}
-    </div>
-    {% if trilha.status == 'concluida' and certificado_enabled %}
-      <div style="margin-top:.6rem">
-        <a class="btn btn-primary" href="{% url 'trilhas:certificado' trilha.pk %}" target="_blank"><svg class="ic" aria-hidden="true"><use href="#ic-cap"/></svg> Certificado</a>
-      </div>
+  <section class="sheet esc">
+    {% if not trilha.ativa %}
+      {% cena_vazia "cheio" %}
+    {% elif trilha.concluida %}
+      {% cena_trilha trilha "cheio" "alba" %}
+    {% else %}
+      {% cena_trilha trilha %}
     {% endif %}
-  </header>
-
-  {% if not trilha.ativa %}
-    <div class="card pad" style="border-color:var(--line-2);margin-bottom:1.4rem">
-      <strong>Trilha desativada.</strong> <span class="muted">Ela não entra na revisão espaçada, no percurso do mentor nem no “Estudar agora”. Suas conquistas ficam guardadas. Reative quando quiser retomá-la.</span>
+    <div class="ti">
+      <a class="back" href="{% url 'dashboard' %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Minhas trilhas</a>
+      <h1>{{ trilha.titulo }}</h1>
+      {% if not trilha.ativa %}
+        <p>Trilha desativada. Ela não entra na revisão espaçada, no percurso do mentor nem no "Estudar agora". Suas conquistas ficam guardadas. Reative quando quiser retomá-la.</p>
+        <form method="post" action="{% url 'trilhas:alternar_ativa' trilha.pk %}">{% csrf_token %}<button type="submit" class="btn">Reativar trilha</button></form>
+      {% elif trilha.concluida %}
+        <p>Trilha concluída! Você dominou todos os níveis.</p>
+        {% if certificado_enabled %}<a class="btn" href="{% url 'trilhas:certificado' trilha.pk %}" target="_blank" rel="noopener">Baixar o certificado</a>{% endif %}
+      {% else %}
+        {% if trilha.descricao %}<p>{{ trilha.descricao }}</p>{% endif %}
+        {% with alvo=trilha.proximo_topico %}{% if alvo %}
+          <a class="btn" href="{% url 'trilhas:topico' alvo.0.pk alvo.1.ordem %}">Continuar em {{ alvo.1.titulo }}</a>
+        {% endif %}{% endwith %}
+      {% endif %}
     </div>
-  {% endif %}
+  </section>
 
-  {% if trilha.status == 'concluida' %}
-    <div class="card pad" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);margin-bottom:1.4rem">
-      <strong>Trilha concluída!</strong> <span class="muted">Você dominou todos os níveis{% if certificado_enabled %}. Baixe seu certificado acima{% endif %}.</span>
-    </div>
-  {% endif %}
-
-  <div class="two-col">
-    <div>
+  {% if trilha.ativa %}
+  <section class="w low">
+    <div class="hd">
+      <h2>Os {{ trilha.total_niveis }} níveis</h2>
       {% if trilha.niveis_aprovados > 0 %}
-        <form method="post" action="{% url 'avaliacoes:revisar_trilha' trilha.pk %}" style="margin-bottom:1.2rem">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-mentor btn-block">
-            <svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg> Revisar esta trilha
-          </button>
+        <form method="post" action="{% url 'avaliacoes:revisar_trilha' trilha.pk %}">{% csrf_token %}
+          <button type="submit" class="btn2">Revisar esta trilha</button>
         </form>
       {% endif %}
-      <ol class="nivel-list">
-        {% for nivel in trilha.niveis.all %}
-          {% if nivel.status == 'bloqueado' %}
-            <li class="card nivel-row lock">
-              <span class="nivel-num">{{ nivel.ordem }}</span>
-              <div class="nivel-main">
-                <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
-                <span class="nivel-name">{{ nivel.titulo }}</span>
-                <span class="nivel-hint"><svg class="ic" aria-hidden="true"><use href="#ic-lock"/></svg> Conclua o nível anterior para desbloquear</span>
-              </div>
-            </li>
-          {% else %}
-            <li>
-              <a class="card nivel-row link {% if nivel.status == 'aprovado' %}done{% endif %}" href="{% url 'trilhas:nivel' nivel.pk %}">
-                <span class="nivel-num">{% if nivel.status == 'aprovado' %}✓{% else %}{{ nivel.ordem }}{% endif %}</span>
-                <div class="nivel-main">
-                  <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
-                  <span class="nivel-name">{{ nivel.titulo }}</span>
-                  {% if nivel.resumo %}<span class="nivel-resumo">{{ nivel.resumo|truncatechars:110 }}</span>{% endif %}
-                  {% if nivel.titulo_concedido %}<span class="nivel-hint"><svg class="ic" aria-hidden="true"><use href="#ic-medal"/></svg> {{ nivel.titulo_concedido }}</span>{% endif %}
-                </div>
-                <span class="nivel-state">{{ nivel.get_status_display }}</span>
-              </a>
-            </li>
-          {% endif %}
-        {% endfor %}
-      </ol>
     </div>
-
-    <aside class="rail">
-      <div class="card pad">
-        <h3 class="h3">Seu progresso</h3>
-        <div class="progress-bar progress-bar--lg"><span style="width: {{ trilha.progresso_pct }}%"></span></div>
-        <p class="progress-label">{{ trilha.progresso_pct }}% · {{ trilha.niveis_aprovados }}/{{ trilha.total_niveis }} níveis aprovados</p>
-        {% with m=trilha.medalha %}
-          {% if m %}
-            <div class="medal medal--{{ m.tier }}" style="width:100%;flex-direction:row;justify-content:flex-start;gap:1rem;margin-top:1.1rem">
-              <span class="medal-trophy" style="width:76px;height:76px;flex:none">
-                <svg class="trophy-svg" viewBox="0 0 64 64" style="width:76px;height:76px" aria-hidden="true"><use href="#ic-trophy"/></svg>
-                <span class="medal-mono">{{ m.sigla }}</span>
-              </span>
-              <span style="text-align:left">
-                <span class="title-chip title-chip--{{ m.tier }}">{{ m.tier_label }}</span>
-                <span class="medal-name" style="display:block;margin-top:.4rem">{{ m.nome }}</span>
-              </span>
-            </div>
-          {% else %}
-            <div class="title-chips" style="margin-top:1rem"><span class="title-chip title-chip--muted">Nenhum título ainda</span></div>
-          {% endif %}
-        {% endwith %}
-      </div>
-
-      {% if trilha.objetivos %}
-        <div class="card pad">
-          <h3 class="h3">Objetivos</h3>
-          <ul style="margin:0;padding-left:1.2rem;color:var(--muted)">{% for o in trilha.objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
-        </div>
-      {% endif %}
-
-      <div class="card pad">
-        <h3 class="h3">Constelação</h3>
-        <div class="constel">
-          {% for nivel in trilha.niveis.all %}
-            {% if nivel.status == 'bloqueado' %}
-              <div class="node lock"><span class="bead">{{ nivel.ordem }}</span><span class="nm">{{ nivel.titulo }} <svg class="ic" aria-hidden="true"><use href="#ic-lock"/></svg></span></div>
-            {% else %}
-              <a class="node {% if nivel.status == 'aprovado' %}done{% else %}cur{% endif %}" href="{% url 'trilhas:nivel' nivel.pk %}">
-                <span class="bead">{% if nivel.status == 'aprovado' %}✓{% else %}{{ nivel.ordem }}{% endif %}</span>
-                <span class="nm">{{ nivel.titulo }}{% if nivel.status != 'aprovado' %}<small>· seu foco agora</small>{% endif %}</span>
-              </a>
-            {% endif %}
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="trilha-acoes-discretas">
-        <form method="post" action="{% url 'trilhas:nova_capa' trilha.pk %}">
-          {% csrf_token %}<button type="submit" class="tad-btn">Nova capa</button>
-        </form>
-        <span class="tad-sep">•</span>
-        <form method="post" action="{% url 'trilhas:renomear' trilha.pk %}" id="form-renomear-{{ trilha.pk }}">
-          {% csrf_token %}
-          <input type="hidden" name="titulo" id="inp-renomear-{{ trilha.pk }}">
-          <button type="button" class="tad-btn" data-renomear="{{ trilha.titulo }}">Renomear trilha</button>
-        </form>
-        <span class="tad-sep">•</span>
-        <form method="post" action="{% url 'trilhas:alternar_ativa' trilha.pk %}"
-              {% if trilha.ativa %}data-confirmar="Desativar esta trilha?"{% endif %}>
-          {% csrf_token %}
-          {% if trilha.ativa %}<button type="submit" class="tad-btn">Desativar trilha</button>
-          {% else %}<button type="submit" class="tad-btn tad-btn--ok">Reativar trilha</button>{% endif %}
-        </form>
-        <span class="tad-sep">•</span>
-        <form method="post" action="{% url 'trilhas:excluir' trilha.pk %}" data-confirmar="Excluir esta trilha e todo o progresso? Esta ação não pode ser desfeita.">
-          {% csrf_token %}<button type="submit" class="tad-btn tad-btn--danger">Excluir trilha</button>
-        </form>
-      </div>
-    </aside>
-  </div>
+    <ol class="nv-lista">
+      {% for nivel in trilha.niveis.all %}
+        {% include 'trilhas/_nivel_linha.html' %}
+      {% endfor %}
+    </ol>
+    {% if trilha.objetivos %}
+      <ul class="objetivos">{% for o in trilha.objetivos %}<li>{{ o }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% include 'trilhas/_acoes_trilha.html' %}
+  </section>
+  {% else %}
+  <section class="w low">{% include 'trilhas/_acoes_trilha.html' %}</section>
+  {% endif %}
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}

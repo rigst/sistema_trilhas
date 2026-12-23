@@ -1,0 +1,37 @@
+{% comment %}
+Ações discretas da trilha (04, 06) e os diálogos de renomear e excluir (07).
+O "Nova capa" não aparece no desenho novo: a rota trilhas:nova_capa, o campo
+cover_url e a task continuam no app (decisão do Rod, ver o PR).
+{% endcomment %}
+<div class="more">
+  <a href="#renomear-trilha" data-abre-veu="renomear-trilha">Renomear</a>
+  {% if trilha.ativa %}
+    <form method="post" action="{% url 'trilhas:alternar_ativa' trilha.pk %}" data-confirmar="Desativar esta trilha?">
+      {% csrf_token %}<button type="submit">Desativar</button>
+    </form>
+  {% endif %}
+  <a href="#excluir-trilha" data-abre-veu="excluir-trilha">Excluir trilha</a>
+</div>
+
+<div class="veu" id="renomear-trilha" data-veu>
+  <div class="dl" role="dialog" aria-modal="true" aria-labelledby="renomear-titulo" tabindex="-1">
+    <h2 id="renomear-titulo">Renomear {{ trilha.titulo }}</h2>
+    <form method="post" action="{% url 'trilhas:renomear' trilha.pk %}">
+      {% csrf_token %}
+      <label class="campo" for="novo-titulo">Novo nome da trilha<input id="novo-titulo" name="titulo" type="text" value="{{ trilha.titulo }}" maxlength="200" required></label>
+      <div class="ft"><a class="btn2" href="#" data-fecha-veu>Cancelar</a><button type="submit" class="btn">Renomear</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="veu" id="excluir-trilha" data-veu>
+  <div class="dl" role="dialog" aria-modal="true" aria-labelledby="excluir-titulo" tabindex="-1">
+    <h2 id="excluir-titulo">Excluir {{ trilha.titulo }}?</h2>
+    <p>Excluir esta trilha e todo o progresso? Esta ação não pode ser desfeita.{% if trilha.reembolsavel %} O diamante usado para criá-la será devolvido.{% endif %}</p>
+    <form method="post" action="{% url 'trilhas:excluir' trilha.pk %}" class="ft">
+      {% csrf_token %}
+      <a class="btn2" href="#" data-fecha-veu>Manter a trilha</a>
+      <button type="submit" class="btn bad">Excluir trilha</button>
+    </form>
+  </div>
+</div>

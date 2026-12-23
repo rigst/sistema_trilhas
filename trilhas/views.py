@@ -6,13 +6,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.quota import bloqueio_ia
 from ai import tasks as ai_tasks
 
+from .contexto import mensagem_sem_diamantes
 from .mdrender import render_md, render_subtopico
 from .models import (
     CardSalvo,
@@ -87,97 +87,10 @@ def _questao_do_dia(nivel, hoje):
 @require_GET
 @login_required
 def dashboard(request):
-    trilhas = list(
-        request.user.trilhas.prefetch_related("niveis__subtopicos", "titulos__nivel").all()
-    )
-    ativas = [t for t in trilhas if t.ativa]
-    desativadas = [t for t in trilhas if not t.ativa]
-
-    # Medalhas conquistadas (uma por trilha ativa que já tem título), da mais
-    # recente para a mais antiga (por data de obtenção do título atual),
-    # independentemente do grau, para a estante de conquistas.
-    medalhas = []
-    for t in ativas:
-        m = t.medalha
-        if not m:
-            continue
-        m["trilha"] = t
-        m["pips"] = [i < m["estrelas"] for i in range(m["total"])]
-        tit = t.titulo_atual
-        m["obtido_em"] = tit.concedido_em if tit else None
-        medalhas.append(m)
-    medalhas.sort(
-        key=lambda m: (m["obtido_em"] is not None, m["obtido_em"]),
-        reverse=True,
-    )
-
-    # Trilhas ativas ordenadas globalmente por progresso decrescente.
-    ativas_sorted = sorted(ativas, key=lambda t: -t.progresso_pct)
-
-    pode_estudar = any(t.proximo_topico for t in ativas)
-
-    # Destaque "continuar de onde parou": o próximo tópico da trilha mais recente.
-    continuar = None
-    for t in sorted(ativas, key=lambda t: t.atualizada_em, reverse=True):
-        alvo = t.proximo_topico
-        if alvo:
-            continuar = {"trilha": t, "nivel": alvo[0], "sub": alvo[1]}
-            break
-
-    # Feed "para hoje": flashcards dos níveis com revisão espaçada devida.
-    # Cada card traz uma QUESTÃO OBJETIVA do nível (revisão ativa responde-se
-    # na hora); a autoavaliação lembrei/rever alimenta o SM-2. + quiz do dia.
-    hoje = timezone.localdate()
-    niveis_devidos = list(
-        Nivel.objects.filter(
-            trilha__user=request.user,
-            trilha__ativa=True,
-            status=Nivel.Status.APROVADO,
-            revisao_proxima__lte=hoje,
-        )
-        .select_related("trilha")
-        .prefetch_related("subtopicos")
-        .order_by("revisao_proxima")[:3]
-    )
-    feed_revisao = [{"nivel": n, "questao": _questao_do_dia(n, hoje)} for n in niveis_devidos]
-    quiz_feito_hoje = request.user.revisoes.filter(criada_em__date=hoje).exists()
-
-    aprovados = Nivel.objects.filter(
-        trilha__user=request.user, trilha__ativa=True, status=Nivel.Status.APROVADO
-    )
-    pode_revisar = aprovados.exists()
-    revisoes_devidas = aprovados.filter(revisao_proxima__lte=timezone.localdate()).count()
-
-    from accounts.models import Profile
-
-    xp_tabela = [
-        ("Ler um tópico", Profile.XP_TOPICO),
-        ("Responder uma questão", Profile.XP_EXERCICIO),
-        ("Enviar uma avaliação", Profile.XP_AVALIACAO),
-        ("Ser aprovado num nível", Profile.XP_APROVACAO),
-        ("Concluir uma trilha", Profile.XP_TRILHA_CONCLUIDA),
-    ]
+    from .painel import contexto
 
     return render(
-        request,
-        "trilhas/dashboard.html",
-        {
-            "trilhas": trilhas,
-            "n_ativas": len(ativas),
-            "desativadas": desativadas,
-            "medalhas": medalhas,
-            "ativas_sorted": ativas_sorted,
-            "pode_estudar": pode_estudar,
-            "continuar": continuar,
-            "feed_revisao": feed_revisao,
-            "quiz_feito_hoje": quiz_feito_hoje,
-            "pode_revisar": pode_revisar,
-            "revisoes_devidas": revisoes_devidas,
-            "quota": _quota_ctx(request.user),
-            "xp_tabela": xp_tabela,
-            "diamante_xp_regra": Profile.XP_POR_DIAMANTE,
-            "diamante_niveis_regra": Profile.DIAMANTE_A_CADA_N_NIVEIS,
-        },
+        request, "trilhas/dashboard.html", contexto(request.user, _quota_ctx(request.user))
     )
 
 
@@ -202,10 +115,10 @@ def trilha_alternar_ativa(request, pk):
     trilha.ativa = not trilha.ativa
     trilha.save(update_fields=["ativa", "atualizada_em"])
     if trilha.ativa:
-        messages.success(request, "Trilha reativada — de volta à revisão e ao mentor.")
+        messages.success(request, "Trilha reativada. Ela volta para a revisão e para o mentor.")
     else:
         messages.info(
-            request, "Trilha desativada — fora da revisão, do mentor e do “Estudar agora”."
+            request, "Trilha desativada. Ela fica fora da revisão, do mentor e do “Estudar agora”."
         )
     return redirect("trilhas:detalhe", pk=pk)
 
@@ -238,7 +151,7 @@ def trilha_nova_capa(request, pk):
         trilha.cover_pexels_id = pexels_id_da_url(url)
         trilha.cover_url = baixar_para_media(url)
         trilha.save(update_fields=["cover_url", "cover_pexels_id", "atualizada_em"])
-        messages.success(request, "Capa trocada — nova foto encontrada para o tema.")
+        messages.success(request, "Capa trocada. Nova foto encontrada para o tema.")
     else:
         messages.info(
             request, "Não achei outra foto boa para este tema agora. Tente de novo em instantes."
@@ -339,12 +252,16 @@ def sugestoes(request):
     sessao = request.user.sessoes_sugestao.prefetch_related("sugestoes").first()
     if sessao is None:
         return redirect("trilhas:sugestoes_nova")
+    sugestoes = list(sessao.sugestoes.all())
+    tipos = {s.tipo for s in sugestoes}
     return render(
         request,
         "trilhas/sugestoes.html",
         {
             "sessao": sessao,
-            "sugestoes": sessao.sugestoes.all(),
+            "sugestoes": sugestoes,
+            # Um bloco por tipo (Aprofundar, Nova direção), só os que vieram.
+            "grupos_sugestao": [g for g in TrilhaSugerida.Tipo.choices if g[0] in tipos],
         },
     )
 
@@ -408,11 +325,7 @@ def sugestao_aceitar(request, pk):
     # Criar uma trilha a partir de uma sugestão também custa 1 diamante.
     profile = getattr(request.user, "profile", None)
     if profile is None or not profile.gastar_diamante():
-        messages.error(
-            request,
-            "Você está sem diamantes. Ganhe mais estudando: a cada "
-            "10 níveis de XP (≈ concluir uma trilha) você recebe um novo diamante.",
-        )
+        messages.error(request, mensagem_sem_diamantes())
         return redirect("trilhas:sugestoes")
 
     trilha = Trilha.objects.create(
@@ -459,11 +372,7 @@ def trilha_criar(request):
         # Criar uma trilha custa 1 diamante. Débito atômico antes de criar.
         profile = getattr(request.user, "profile", None)
         if profile is None or not profile.gastar_diamante():
-            messages.error(
-                request,
-                "Você está sem diamantes. Ganhe mais estudando: a cada "
-                "10 níveis de XP (≈ concluir uma trilha) você recebe um novo diamante.",
-            )
+            messages.error(request, mensagem_sem_diamantes())
             return redirect("dashboard")
         trilha = Trilha.objects.create(
             user=request.user,
@@ -561,7 +470,7 @@ def trilha_excluir(request, pk):
     deletados, _ = Trilha.objects.filter(pk=trilha.pk, user=request.user).delete()
     if deletados and reembolsa and profile is not None:
         profile.creditar_diamante()
-        messages.success(request, "Trilha excluída — diamante devolvido.")
+        messages.success(request, "Trilha excluída e diamante devolvido.")
     else:
         messages.success(request, "Trilha excluída.")
     return redirect("dashboard")
@@ -872,26 +781,13 @@ def certificado(request, pk):
         messages.info(request, "Conclua todos os níveis para emitir o certificado.")
         return redirect("trilhas:detalhe", pk=trilha.pk)
 
-    html = render_to_string(
-        "trilhas/certificado.html",
-        {
-            "trilha": trilha,
-            "aluno": request.user.get_full_name()
-            or request.user.get_short_name()
-            or request.user.username,
-            "titulos": trilha.titulos.all(),
-            "data": timezone.localdate(),
-        },
-        request=request,
-    )
+    from .certificado import gerar_pdf, html_do_certificado
 
-    try:
-        from weasyprint import HTML
-    except Exception:
+    aluno = request.user.get_full_name() or request.user.get_short_name() or request.user.username
+    pdf = gerar_pdf(trilha, aluno, timezone.localdate())
+    if pdf is None:
         messages.info(request, "PDF indisponível neste servidor (weasyprint). Exibindo versão web.")
-        return HttpResponse(html)
-
-    pdf = HTML(string=html, base_url=request.build_absolute_uri("/")).write_pdf()
+        return HttpResponse(html_do_certificado(trilha, aluno, timezone.localdate()))
     resp = HttpResponse(pdf, content_type="application/pdf")
     resp["Content-Disposition"] = f'inline; filename="certificado-{trilha.pk}.pdf"'
     return resp

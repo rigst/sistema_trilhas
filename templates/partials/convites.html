@@ -1,0 +1,51 @@
+{% load static %}
+{% comment %}
+Convites (37): instalar o app e ativar a notificação de sequência. Nascem
+ocultos; pwa-instalar.js e push-notificacoes.js decidem se aparecem.
+Visitante não recebe o da notificação: a conta é temporária.
+{% endcomment %}
+<section class="bn" id="pwa-banner" aria-label="Instalar o app" hidden>
+  <div data-pwa-variante="prompt">
+    <b>Instale o Trilhas</b>
+    <p>Abra direto da tela inicial, em tela cheia, sem barra do navegador.</p>
+  </div>
+  <div data-pwa-variante="ios" hidden>
+    <b>Instale o Trilhas</b>
+    <p>
+      Toque em <span class="pwa-glifo" role="img" aria-label="Compartilhar"><svg class="ic-svg" aria-hidden="true"><use href="#ic-compartilhar-ios"/></svg></span> Compartilhar
+      e depois em <span class="pwa-glifo" role="img" aria-label="Adicionar"><svg class="ic-svg" aria-hidden="true"><use href="#ic-adicionar-ios"/></svg></span> <b>Adicionar à Tela de Início</b>.
+    </p>
+  </div>
+  <div data-pwa-variante="firefox" hidden>
+    <b>Instale o Trilhas</b>
+    <p>
+      Toque em <span class="pwa-glifo" role="img" aria-label="Menu"><svg class="ic-svg" aria-hidden="true"><use href="#ic-menu-firefox"/></svg></span> no canto da tela,
+      depois em <b>Mais</b> e em <b>Adicionar aplicativo à tela inicial do dispositivo</b>.
+    </p>
+  </div>
+  <div>
+    <button type="button" class="btn2" data-pwa-fechar>Agora não</button>
+    <button type="button" class="btn" data-pwa-instalar data-pwa-acao="prompt">Instalar app</button>
+  </div>
+</section>
+<script src="{% static 'js/pwa-instalar.js' %}" defer></script>
+
+{# Só a chave PÚBLICA VAPID vem para a página. #}
+{% if vapid_public_key and not profile.is_visitor %}
+<section class="bn" id="push-convite" aria-label="Notificação de sequência" hidden
+         data-vapid-public-key="{{ vapid_public_key }}"
+         data-usuario="{{ user.pk }}"
+         data-url-subscribe="{% url 'push:subscribe' %}"
+         data-url-unsubscribe="{% url 'push:unsubscribe' %}">
+  <div>
+    <b>Não perca sua sequência</b>
+    <p>Receba um aviso no dia em que a ofensiva estiver em risco.</p>
+  </div>
+  <div>
+    <button type="button" class="btn2" data-push-fechar>Agora não</button>
+    <button type="button" class="btn" data-push-ativar>Ativar notificação de sequência</button>
+  </div>
+  {% csrf_token %}
+</section>
+<script src="{% static 'js/push-notificacoes.js' %}" defer></script>
+{% endif %}
