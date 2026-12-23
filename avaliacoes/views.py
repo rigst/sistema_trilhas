@@ -10,6 +10,7 @@ from ai import tasks as ai_tasks
 from trilhas.mdrender import render_md
 from trilhas.models import Nivel, Trilha
 
+from . import resultado
 from .models import (
     Avaliacao,
     Exercicio,
@@ -150,15 +151,20 @@ def avaliacao_resultado(request, pk):
             }
         )
     titulo = getattr(avaliacao.nivel, "titulo_conquistado", None)
+    trilha = avaliacao.nivel.trilha
+    faltam = resultado.faltam(resultado.parcelas_da(avaliacao), resultado.nota_minima(trilha))
     return render(
         request,
         "avaliacoes/resultado.html",
         {
             "avaliacao": avaliacao,
             "nivel": avaliacao.nivel,
-            "trilha": avaliacao.nivel.trilha,
+            "trilha": trilha,
             "itens": itens,
+            "erradas": [i for i in itens if i["errou"]],
             "titulo_conquistado": titulo,
+            "nota_minima": resultado.nota_minima(trilha),
+            "titulo_reprovado": resultado.titulo_do_reprovado(faltam),
         },
     )
 

@@ -1,84 +1,80 @@
 {% extends "base.html" %}
-{% load md %}
+{% load static md montanha %}
 {% block title %}Exercícios · {{ nivel.titulo }}{% endblock %}
 {# O chat é da trilha inteira: toda página dela diz qual é. #}
 {% block body_attrs %} data-trilha="{{ nivel.trilha.pk }}"{% endblock %}
+{% block body_class %}{% if lista.status == 'pronta' %}t-questao solo{% else %}t-bl{% endif %}{% endblock %}
+{% block theme_color %}{% if lista.status == 'pronta' %}#0c2530{% else %}#111110{% endif %}{% endblock %}
+{% block menu %}{% if lista.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
+{% block faixas %}{% if lista.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page narrow" id="ex-page">
-  <div class="page-head">
-    <a class="back-link" href="{% url 'trilhas:nivel' nivel.pk %}">← {{ nivel.titulo }}</a>
-    <div class="badges"><span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span><span class="pill">Prática · obrigatória antes da avaliação</span></div>
-    <h1 class="h1">Exercícios do nível</h1>
-    <p class="sub">São 5 questões em dificuldade crescente. Depois de responder, não dá para alterar. Responda todas para liberar a avaliação.</p>
-  </div>
-
 {% if lista.status == 'gerando' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Gerando exercícios…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">A IA está preparando questões de prática sobre este nível.</p>
-    <div class="pbar"><i></i></div>
-  </div>
+  {# Espera: o desenho da 28 com o texto do app. #}
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.42 %}
+    <div class="in">
+      <h1>Gerando exercícios</h1>
+      <p>A IA está preparando questões de prática sobre este nível.</p>
+    </div>
+  </section>
 
 {% elif lista.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Não foi possível gerar os exercícios</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">{{ lista.erro }}</p>
-    <a class="btn btn-primary" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Tentar novamente</a>
-  </div>
+  {# Erro: o desenho da 29. #}
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Não foi possível gerar os exercícios</h1>
+      <p>{{ lista.erro }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Tentar novamente</a></div>
+    </div>
+  </section>
 
 {% else %}
-  {% csrf_token %}
-  <div class="card pad-sm" style="margin-bottom:1.2rem">
-    <div class="spread" style="align-items:center">
-      <span class="muted" style="font-size:.9rem">Respondidos <strong id="ex-count" style="color:var(--teal)">{{ lista.respondidos }}</strong>/{{ lista.total }}</span>
-      <span id="ex-hint" class="muted" style="font-size:.85rem">{% if lista.concluida %}Prática concluída ✓{% else %}responda todos para liberar a avaliação{% endif %}</span>
+  {# 20: prática sem nota, uma questão por vez. Opcional: a avaliação não depende dela. #}
+  <div class="esc topo">
+    <div class="bar">
+      <a class="back" href="{% url 'trilhas:nivel' nivel.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ nivel.titulo }}</a>
+      <span class="q r">Sem nota</span>
     </div>
-    <div class="progress-bar" style="margin-top:.5rem"><span id="ex-progress" style="width: {% widthratio lista.respondidos lista.total 100 %}%"></span></div>
+    <nav class="nq so-js" aria-label="Exercícios">
+      {% for item in itens %}<button type="button" data-ir="{{ forloop.counter0 }}" class="{% if item.ex.respondido_em %}{% if item.ex.nota >= 6 %}ok{% else %}no{% endif %}{% endif %}" aria-label="Exercício {{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}
+    </nav>
   </div>
-
-  {% include 'partials/dica_descarte.html' %}
-  <div class="stack">
-    {% for item in itens %}
-      {% with ex=item.ex %}
-      <div class="q-block exercise" data-id="{{ ex.pk }}" data-answered="{% if ex.respondido_em %}1{% else %}0{% endif %}" data-url="{% url 'avaliacoes:exercicio_verificar' ex.pk %}">
-        <p class="q-ref">{{ trilha.titulo }} · {{ nivel.titulo }}</p>
-        <div class="q-enun q-enun--num">
-          <span class="n">{{ ex.ordem }}.</span>
-          <div class="q-enun-body markdown-body">{{ item.enunciado_html }}</div>
+  <section class="qs um-por-vez" id="ex-page" data-questoes>
+    {% csrf_token %}
+    <p class="dica-descarte">São {{ itens|length }} questões em dificuldade crescente. Depois de responder, não dá para alterar.</p>
+    {% for item in itens %}{% with ex=item.ex %}
+      <div class="questao exercise{% if forloop.first %} atual{% endif %}" data-url="{% url 'avaliacoes:exercicio_verificar' ex.pk %}" data-answered="{% if ex.respondido_em %}1{% else %}0{% endif %}">
+        <p class="src">Exercício do nível, {{ forloop.counter }} de {{ itens|length }}</p>
+        <div class="enun markdown-body">{{ item.enunciado_html }}</div>
+        {% for alt in ex.alternativas|slice:":4" %}
+          <div class="alt{% if ex.respondido_em %}{% if alt.letra == ex.gabarito %} ok{% elif ex.alternativa_escolhida == alt.letra %} er{% endif %}{% endif %}" data-letra="{{ alt.letra }}"{% if not ex.respondido_em %} data-descartavel{% endif %}>
+            <label><input type="radio" class="vh" name="ex_{{ ex.pk }}" value="{{ alt.letra }}"{% if ex.alternativa_escolhida == alt.letra %} checked{% endif %}{% if ex.respondido_em %} disabled{% endif %}><i>{{ alt.letra }}</i><span class="markdown-body">{{ alt.texto|md_inline }}</span></label>
+            {% if ex.respondido_em %}{% if alt.letra == ex.gabarito %}<b>Certa</b>{% elif ex.alternativa_escolhida == alt.letra %}<b>Sua escolha</b>{% endif %}
+            {% else %}<button type="button" data-descartar aria-pressed="false" aria-label="Descartar a alternativa {{ alt.letra }}"><svg class="ic-svg m" aria-hidden="true"><use href="#i-x"/></svg><span class="d">Descartar</span></button>{% endif %}
+          </div>
+        {% endfor %}
+        <div class="why" aria-live="polite">
+          {% if ex.respondido_em %}<h2>{% if ex.nota >= 6 %}Correto{% else %}Não foi dessa vez{% endif %}</h2><div class="markdown-body">{{ item.feedback_html }}</div>{% endif %}
         </div>
-
-        <div class="opts">
-          {% for alt in ex.alternativas|slice:":4" %}
-            <label class="opt {% if ex.respondido_em %}{% if alt.letra == ex.gabarito %}correct{% elif ex.alternativa_escolhida == alt.letra %}wrong{% endif %}{% endif %}">
-              <input type="radio" name="ex_{{ ex.pk }}" value="{{ alt.letra }}" {% if ex.alternativa_escolhida == alt.letra %}checked{% endif %} {% if ex.respondido_em %}disabled{% endif %}>
-              <div class="opt-texto markdown-body"><strong>{{ alt.letra }})</strong> {{ alt.texto|md_inline }}</div>
-            </label>
-          {% endfor %}
+        <div class="ft">
+          <button type="button" class="btn2 so-js" data-anterior><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</button>
+          {% if not ex.respondido_em %}<button type="button" class="btn r js-verify">Responder</button>{% endif %}
+          <button type="button" class="btn r so-js" data-proxima{% if not ex.respondido_em %} hidden{% endif %}>Próxima <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
         </div>
-
-        <div class="ex-actions">
-          {% if ex.respondido_em %}
-            <span class="muted" style="font-size:.85rem">✓ Respondido</span>
-          {% else %}
-            <button type="button" class="btn btn-primary js-verify">Responder</button>
-          {% endif %}
-        </div>
-        <div class="fb js-fb markdown-body {% if ex.respondido_em %}show {% if ex.nota >= 6 %}ok{% else %}no{% endif %}{% endif %}">{{ item.feedback_html }}</div>
       </div>
-      {% endwith %}
-    {% endfor %}
-  </div>
-
-  <div class="form-actions" style="justify-content:center;margin-top:2rem">
-    <a class="btn btn-ghost" href="{% url 'trilhas:nivel' nivel.pk %}">Voltar ao nível</a>
-    <form method="post" action="{% url 'avaliacoes:iniciar' nivel.pk %}">{% csrf_token %}
-      <button id="btn-aval" type="submit" class="btn btn-primary" {% if not lista.concluida %}disabled{% endif %}>Fazer a avaliação <svg class="ic" aria-hidden="true"><use href="#ic-sword"/></svg></button>
-    </form>
-  </div>
+    {% endwith %}{% endfor %}
+    <div class="ft fim-pratica">
+      <a class="btn2" href="{% url 'trilhas:nivel' nivel.pk %}">Voltar ao nível</a>
+      {% if nivel.status != 'aprovado' %}
+        <form method="post" action="{% url 'avaliacoes:iniciar' nivel.pk %}">{% csrf_token %}
+          <button type="submit" class="btn">Fazer a avaliação <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}
@@ -86,70 +82,7 @@
   {% url 'avaliacoes:exercicios_status' lista.pk as poll_url %}
   {% include 'partials/poll.html' with poll_url=poll_url poll_status='gerando' %}
 {% elif lista.status == 'pronta' %}
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  const showXpToast = (xp) => {
-    if (!xp) return;
-    const el = document.createElement('div');
-    el.className = 'xp-toast'; el.textContent = `+${xp} XP`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
-  };
-  const csrf = document.querySelector('#ex-page [name=csrfmiddlewaretoken]').value;
-  const total = {{ lista.total }};
-  const countEl = document.getElementById('ex-count');
-  const progEl = document.getElementById('ex-progress');
-  const hintEl = document.getElementById('ex-hint');
-  const btnAval = document.getElementById('btn-aval');
-  const refreshProgress = (concluida) => {
-    const done = document.querySelectorAll('.exercise[data-answered="1"]').length;
-    countEl.textContent = done;
-    progEl.style.width = (total ? Math.round(done/total*100) : 0) + '%';
-    if (concluida) { btnAval.disabled = false; hintEl.textContent = 'Prática concluída ✓: avaliação liberada!'; }
-  };
-  const lockCard = (card) => {
-    card.querySelectorAll('input').forEach(el => el.disabled = true);
-    const actions = card.querySelector('.ex-actions');
-    if (actions) actions.innerHTML = '<span class="muted" style="font-size:.85rem">✓ Respondido</span>';
-  };
-  document.querySelectorAll('.exercise').forEach(card => {
-    const btn = card.querySelector('.js-verify');
-    const fb = card.querySelector('.js-fb');
-    if (!btn) return;  // já respondido: nada a fazer
-    btn.addEventListener('click', async () => {
-      const sel = card.querySelector('input[type=radio]:checked');
-      if (!sel) { fb.className = 'fb js-fb markdown-body show neutral'; fb.textContent = 'Escolha uma alternativa.'; return; }
-      const body = new URLSearchParams(); body.set('alternativa', sel.value);
-      btn.disabled = true;
-      const original = btn.innerHTML;
-      btn.innerHTML = '<span class="spin-sm"></span> Verificando';
-      try {
-        const r = await fetch(card.dataset.url, {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' },
-          body,
-        });
-        const d = await r.json();
-        if (d.erro) { fb.className = 'fb js-fb markdown-body show no'; fb.textContent = d.erro; return; }
-        card.dataset.answered = '1';
-        lockCard(card);
-        card.querySelectorAll('.opt').forEach(o => {
-          const v = o.querySelector('input').value;
-          if (v === d.gabarito) o.classList.add('correct');
-          if (sel.value === v && !d.correto) o.classList.add('wrong');
-        });
-        fb.className = 'fb js-fb markdown-body show ' + (d.correto ? 'ok' : 'no');
-        fb.innerHTML = (d.correto ? '✔ <strong>Correto!</strong> ' : '✘ <strong>Não foi dessa vez.</strong> ') + (d.feedback_html || '');
-        showXpToast(d.xp_ganho);
-        refreshProgress(d.concluida);
-      } catch(e) {
-        fb.className = 'fb js-fb markdown-body show no'; fb.textContent = 'Falha ao verificar. Tente de novo.';
-      } finally {
-        btn.disabled = false; btn.innerHTML = original;
-      }
-    });
-  });
-})();
-</script>
+  <script src="{% static 'js/questoes.js' %}" defer></script>
+  <script src="{% static 'js/pratica.js' %}" defer></script>
 {% endif %}
 {% endblock %}

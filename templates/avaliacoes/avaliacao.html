@@ -1,74 +1,68 @@
 {% extends "base.html" %}
-{% load md %}
+{% load static montanha %}
 {% block title %}Avaliação · {{ nivel.titulo }}{% endblock %}
 {# O chat é da trilha inteira: toda página dela diz qual é. #}
 {% block body_attrs %} data-trilha="{{ nivel.trilha.pk }}"{% endblock %}
+{% block body_class %}{% if avaliacao.status == 'pronta' %}t-questao solo{% else %}t-bl{% endif %}{% endblock %}
+{% block theme_color %}{% if avaliacao.status == 'pronta' %}#0c2530{% else %}#111110{% endif %}{% endblock %}
+{% block menu %}{% if avaliacao.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
+{% block faixas %}{% if avaliacao.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page narrow">
-  <div class="page-head">
-    <a class="back-link" href="{% url 'trilhas:nivel' nivel.pk %}">← {{ nivel.titulo }}</a>
-    <h1 class="h1">Avaliação do nível</h1>
-    <p class="sub">Tentativa {{ avaliacao.tentativa }} · nota mínima {{ nivel.trilha.nota_minima_aprovacao }} para conquistar o título.</p>
-  </div>
-
 {% if avaliacao.status == 'gerando' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Preparando sua avaliação…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">A IA está elaborando 10 questões objetivas, em dificuldade crescente, sobre este nível.</p>
-    <div class="pbar"><i></i></div>
-  </div>
+  {# 21: preparando a avaliação. #}
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.42 %}
+    <div class="in">
+      <h1>Preparando sua avaliação</h1>
+      <p>A IA está elaborando 10 questões objetivas, em dificuldade crescente, sobre este nível. Tentativa {{ avaliacao.tentativa }}, nota mínima {{ nivel.trilha.nota_minima_aprovacao|floatformat:"-1" }} para conquistar o título.</p>
+    </div>
+  </section>
 
 {% elif avaliacao.status == 'corrigindo' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Corrigindo suas respostas…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">Conferindo o gabarito e calculando sua nota.</p>
-    <div class="pbar"><i></i></div>
-    <div class="steps" style="justify-content:center"><span class="done">✓ Respostas recebidas</span><span class="now">Conferindo gabarito</span><span>Nota final</span></div>
-  </div>
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.42 %}
+    <div class="in">
+      <h1>Corrigindo suas respostas</h1>
+      <p>Conferindo o gabarito e calculando sua nota.</p>
+      <ul class="et">
+        <li><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-feito"/></svg>Respostas recebidas</li>
+        <li class="ag"><i></i>Conferindo gabarito</li>
+        <li class="es"><i></i>Nota final</li>
+      </ul>
+    </div>
+  </section>
 
 {% elif avaliacao.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Algo deu errado</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">{{ avaliacao.erro }}</p>
-    <a class="btn btn-ghost" href="{% url 'trilhas:nivel' nivel.pk %}">Voltar ao nível</a>
-  </div>
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Algo deu errado</h1>
+      <p>{{ avaliacao.erro }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'trilhas:nivel' nivel.pk %}">Voltar ao nível</a></div>
+    </div>
+  </section>
 
 {% else %}
-  <form method="post" action="{% url 'avaliacoes:submeter' avaliacao.pk %}">
-    {% csrf_token %}
-    {% include 'partials/dica_descarte.html' %}
-    {% for q in questoes %}
-      <div class="q-block">
-        <p class="q-ref">{{ nivel.trilha.titulo }} · {{ nivel.titulo }}</p>
-        <div class="q-enun q-enun--num">
-          <span class="n">{{ q.ordem }}.</span>
-          <div class="q-enun-body markdown-body">{{ q.enunciado_md|md }}</div>
-        </div>
-        <div class="opts">
-          {% for alt in q.alternativas|slice:":4" %}
-            <label class="opt"><input type="radio" name="alt_{{ q.pk }}" value="{{ alt.letra }}" required><div class="opt-texto markdown-body"><strong>{{ alt.letra }})</strong> {{ alt.texto|md_inline }}</div></label>
-          {% endfor %}
-        </div>
-      </div>
-    {% endfor %}
-    <div class="form-actions">
-      <a class="btn btn-ghost" href="{% url 'trilhas:nivel' nivel.pk %}">Cancelar</a>
-      <button type="submit" class="btn btn-primary">Enviar respostas</button>
+  {# 22: uma questão por vez, um envio só. Sem JS, todas em sequência. #}
+  <div class="esc topo">
+    <div class="bar">
+      <a class="back" href="{% url 'trilhas:nivel' nivel.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ nivel.titulo }}</a>
+      <span class="q r">Nota mínima {{ nivel.trilha.nota_minima_aprovacao|floatformat:"-1" }}</span>
     </div>
-  </form>
+    <nav class="nq so-js" aria-label="Questões">
+      {% for q in questoes %}<button type="button" data-ir="{{ forloop.counter0 }}" aria-label="Questão {{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}
+    </nav>
+  </div>
+  {% include "avaliacoes/_questoes.html" %}
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}
-{% if avaliacao.status == 'gerando' %}
+{% if avaliacao.status == 'gerando' or avaliacao.status == 'corrigindo' %}
   {% url 'avaliacoes:status' avaliacao.pk as poll_url %}
-  {% include 'partials/poll.html' with poll_url=poll_url poll_status='gerando' %}
-{% elif avaliacao.status == 'corrigindo' %}
-  {% url 'avaliacoes:status' avaliacao.pk as poll_url %}
-  {% include 'partials/poll.html' with poll_url=poll_url poll_status='corrigindo' %}
+  {% include 'partials/poll.html' with poll_url=poll_url poll_status=avaliacao.status %}
+{% elif avaliacao.status == 'pronta' %}
+  <script src="{% static 'js/questoes.js' %}" defer></script>
 {% endif %}
 {% endblock %}
