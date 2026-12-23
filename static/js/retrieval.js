@@ -4,7 +4,7 @@
 (() => {
   document.querySelectorAll(".retrieval[data-verificar]").forEach((caixa) => {
     const seguir = caixa.closest(".sc-fim")?.querySelector("[data-apos-resposta]");
-    if (caixa.hasAttribute("data-respondida")) return;
+    if ("respondida" in caixa.dataset) return;
     if (seguir) seguir.hidden = true;
     const csrf = document.querySelector("[name=csrfmiddlewaretoken]");
     const marcas = { ok: "Certa", er: "Sua escolha" };

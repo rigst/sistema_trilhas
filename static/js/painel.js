@@ -46,8 +46,9 @@
       if (!d.ok) return false;
       const feito = card.querySelector(".fc-feito");
       const dias = d.proxima_em_dias;
+      const unidade = dias > 1 ? "dias" : "dia";
       feito.textContent = resposta === "lembrei"
-        ? `Próxima revisão em ${dias} dia${dias > 1 ? "s" : ""}.`
+        ? `Próxima revisão em ${dias} ${unidade}.`
         : "Anotado. Este nível volta amanhã para reforçar.";
       feito.hidden = false;
       const prox = card.querySelector(".fc-proxima");
@@ -58,6 +59,8 @@
       }
       return true;
     } catch (e) {
+      // Rede ou resposta inválida: quem chamou reabilita os botões.
+      console.warn("[revisão] falhou ao reagendar:", e);
       return false;
     }
   };
@@ -75,7 +78,7 @@
     const res = card.querySelector(".fc-resultado");
     if (res) res.textContent = acertou ? "Acertou." : `Não foi dessa vez. A certa é a ${certa}.`;
     card.querySelector(".vr").hidden = false;
-    reagendar(card, acertou ? "lembrei" : "rever");
+    void reagendar(card, acertou ? "lembrei" : "rever");
   };
 
   cards.forEach((card) => {

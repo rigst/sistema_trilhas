@@ -130,6 +130,14 @@ def test_lugar_reservado_vira_imagem_sem_recarregar_e_amplia(live_server, page, 
         expect(img).to_be_visible(timeout=15000)
         expect(reserva).to_have_count(0)
         assert page.evaluate("window.__semRecarregar") is True
+        # A imagem é loading="lazy": só baixa quando entra na tela, como para
+        # quem lê. Rola até ela e espera a carga terminar antes de medir.
+        img.scroll_into_view_if_needed()
+        page.wait_for_function(
+            "(() => { const i = document.querySelector('figure.ilustracao-ia img');"
+            " return i && i.complete; })()",
+            timeout=15000,
+        )
         assert page.evaluate("document.querySelector('figure.ilustracao-ia img').naturalWidth") > 0
         expect(page.locator("figure.ilustracao-ia figcaption")).to_contain_text(
             "Ilustração gerada por IA"

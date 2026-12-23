@@ -15,6 +15,10 @@
       const grupo = card.closest(".gp");
       card.remove();
       if (grupo && !grupo.querySelector(".cd")) grupo.remove();
-    } catch (e) { btn.disabled = false; }
+    } catch (e) {
+      // Rede caiu: o card fica e o botão volta a valer.
+      console.warn("[salvos] falhou ao remover:", e);
+      btn.disabled = false;
+    }
   }));
 })();

@@ -11,7 +11,7 @@
    - service worker. */
 (() => {
   const raiz = document.documentElement;
-  const TEMAS = ["escuro", "claro", "papel", "preto"];
+  const TEMAS = new Set(["escuro", "claro", "papel", "preto"]);
   const ESCALA = { min: 0.9, max: 1.6, passo: 0.1 };
 
   /* ---- menu do celular ------------------------------------------------- */
@@ -54,7 +54,7 @@
   });
   document.addEventListener("click", (e) => {
     const tema = e.target.closest("[data-theme-set]");
-    if (tema && TEMAS.includes(tema.dataset.themeSet)) {
+    if (tema && TEMAS.has(tema.dataset.themeSet)) {
       raiz.dataset.theme = tema.dataset.themeSet;
       try { localStorage.setItem("trilhas-theme", tema.dataset.themeSet); } catch (err) { /* modo privado */ }
       marcarTema(tema.dataset.themeSet);

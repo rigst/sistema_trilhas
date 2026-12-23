@@ -64,7 +64,7 @@ class CSPTests(TestCase):
         html = resp.content.decode()
         # Nenhum script inline sem o nonce do cabeçalho: cada <script> ou vem
         # de arquivo (src) ou carrega o nonce desta resposta.
-        tags = re.findall(r"<script\b[^>]*>", html)
+        tags = re.findall(r"<script\b[^>]*>", html, flags=re.IGNORECASE)
         self.assertTrue(tags)
         for tag in tags:
             self.assertTrue("src=" in tag or f'nonce="{nonce}"' in tag, tag)

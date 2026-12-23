@@ -37,5 +37,5 @@
     } catch (e) { /* rede oscilou: tenta de novo no próximo ciclo */ }
     setTimeout(tick, 5000);
   };
-  tick();
+  void tick();
 })();

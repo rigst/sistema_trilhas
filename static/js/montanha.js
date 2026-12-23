@@ -13,7 +13,7 @@
     const inicio = Number.parseFloat(cena.dataset.inicio) || 0;
     const antes = Number.parseFloat(ler(chave));
     gravar(chave, String(agora));
-    if (semMovimento || !(antes < agora) || !(agora > inicio)) return;
+    if (semMovimento || Number.isNaN(antes) || Number.isNaN(agora) || antes >= agora || agora <= inicio) return;
     // O caminho amarelo tem pathLength=1: "f 1" mostra só a fração f dele.
     const de = Math.max(0, (antes - inicio) / (agora - inicio));
     cena.querySelectorAll("path.andou").forEach((p) => {

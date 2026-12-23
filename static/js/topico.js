@@ -25,24 +25,34 @@
     let atual = null;
     let secao = "";
     const novo = (kicker) => { atual = { kicker: kicker || "", els: [], w: 0, fechado: false }; grupos.push(atual); };
+    // Destaque (aviso, diagrama) abre card próprio, salvo logo após o título;
+    // o resto abre card quando não há um aberto ou o orçamento estoura.
+    const precisaNovo = (el, destaque) => {
+      const ultimo = atual?.els.at(-1);
+      const aposTitulo = !!ultimo && ehTitulo(ultimo);
+      if (destaque && !(atual && aposTitulo && atual.els.length === 1)) return true;
+      return !atual || atual.fechado || (atual.w + peso(el) > ORCAMENTO && !aposTitulo);
+    };
     nos.forEach((el) => {
       if (el.tagName === "HR") { el.remove(); atual = null; return; }
-      if (ehTitulo(el)) secao = el.textContent.trim();
-      if (porHr) { if (!atual) novo(ehTitulo(el) ? "" : secao); atual.els.push(el); return; }
-      if (ehTitulo(el)) { novo(""); atual.els.push(el); atual.w = 90; return; }
+      const titulo = ehTitulo(el);
+      if (titulo) secao = el.textContent.trim();
+      if (porHr) {
+        if (!atual) novo(titulo ? "" : secao);
+        atual.els.push(el);
+        return;
+      }
+      if (titulo) { novo(""); atual.els.push(el); atual.w = 90; return; }
       const destaque = el.classList.contains("admonition") || el.classList.contains("mermaid");
-      const ultimo = atual?.els[atual.els.length - 1];
-      const aposTitulo = !!ultimo && ehTitulo(ultimo);
-      if (destaque && !(atual && aposTitulo && atual.els.length === 1)) novo(secao);
-      else if (!atual || atual.fechado || (atual.w + peso(el) > ORCAMENTO && !aposTitulo)) novo(secao);
+      if (precisaNovo(el, destaque)) novo(secao);
       atual.els.push(el);
       atual.w += peso(el);
       if (destaque) atual.fechado = true;
     });
     // Junta um resto muito curto ao card anterior (evita card "migalha").
-    const resto = grupos[grupos.length - 1];
-    if (!porHr && grupos.length > 1 && resto.w < 150 && !resto.fechado && !grupos[grupos.length - 2].fechado) {
-      grupos[grupos.length - 2].els.push(...resto.els);
+    const resto = grupos.at(-1);
+    if (!porHr && grupos.length > 1 && resto.w < 150 && !resto.fechado && !grupos.at(-2).fechado) {
+      grupos.at(-2).els.push(...resto.els);
       grupos.pop();
     }
     return grupos.filter((g) => g.els.length);

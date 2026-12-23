@@ -75,7 +75,7 @@
   });
   caixa.addEventListener("dblclick", (e) => {
     const alt = e.target.closest(".alt[data-descartavel]");
-    if (!alt || caixa.hasAttribute("data-sem-descarte")) return;
+    if (!alt || "semDescarte" in caixa.dataset) return;
     e.preventDefault();
     descartar(alt);
   });

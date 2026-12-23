@@ -5,6 +5,13 @@
    Expõe window.__armarCopiar, __mermaidRefresh e __carregarMermaid porque o
    chat injeta conteúdo depois do load e precisa do mesmo tratamento. */
 (() => {
+  const copiar = (btn, codigo) => {
+    navigator.clipboard.writeText(codigo).then(() => {
+      btn.textContent = "Copiado";
+      setTimeout(() => { btn.textContent = "Copiar"; }, 1500);
+    }).catch(() => { /* sem permissão de área de transferência: nada a fazer */ });
+  };
+
   window.__armarCopiar = (escopo) => {
     const raiz = escopo || document;
     const alvo = raiz === document ? ".markdown-body .codehilite" : ".codehilite";
@@ -15,11 +22,7 @@
       btn.className = "copy-btn";
       btn.textContent = "Copiar";
       btn.addEventListener("click", () => {
-        const codigo = bloco.querySelector("pre")?.innerText || bloco.innerText;
-        navigator.clipboard.writeText(codigo).then(() => {
-          btn.textContent = "Copiado";
-          setTimeout(() => { btn.textContent = "Copiar"; }, 1500);
-        });
+        copiar(btn, bloco.querySelector("pre")?.innerText || bloco.innerText);
       });
       bloco.appendChild(btn);
     });
@@ -57,7 +60,7 @@
     if (!rotulos.length) return;
     tabela.querySelectorAll("tbody tr").forEach((tr) => {
       if (tr === pular) return;
-      Array.from(tr.children).forEach((td, i) => { if (rotulos[i]) td.setAttribute("data-label", rotulos[i]); });
+      Array.from(tr.children).forEach((td, i) => { if (rotulos[i]) td.dataset.label = rotulos[i]; });
     });
   });
 })();

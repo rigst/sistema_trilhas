@@ -22,7 +22,7 @@
     card.querySelectorAll("input").forEach((i) => { i.disabled = true; });
     card.querySelectorAll("[data-descartar]").forEach((b) => b.remove());
     card.querySelectorAll(".alt").forEach((alt) => {
-      alt.removeAttribute("data-descartavel");
+      delete alt.dataset.descartavel;
       if (alt.dataset.letra === d.gabarito) marca(alt, "ok", revisao ? "Você acertou" : "Certa");
       else if (alt.dataset.letra === escolha && !d.correto) marca(alt, "er", "Sua escolha");
     });
@@ -42,7 +42,7 @@
     }
     card.querySelector(".js-verify")?.remove();
     const prox = card.querySelector("[data-proxima]");
-    if (prox && card !== questoes[questoes.length - 1]) prox.hidden = false;
+    if (prox && card !== questoes.at(-1)) prox.hidden = false;
     const n = numeros[questoes.indexOf(card)];
     n?.classList.add(d.correto ? "ok" : "no");
     if (contador) contador.textContent = pagina.querySelectorAll('.questao[data-answered="1"]').length;
@@ -88,13 +88,13 @@
     };
     card.querySelectorAll("input[type=radio]").forEach((input) => {
       // detail === 0 é o clique sintético de mover a seleção pelo teclado.
-      input.addEventListener("click", (e) => { if (e.detail !== 0) responder(input.value); });
+      input.addEventListener("click", (e) => { if (e.detail !== 0) void responder(input.value); });
       input.addEventListener("keydown", (e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
         const marcado = card.querySelector("input[type=radio]:checked") || input;
         marcado.checked = true;
-        responder(marcado.value);
+        void responder(marcado.value);
       });
     });
   });
