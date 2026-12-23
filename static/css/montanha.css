@@ -1,0 +1,52 @@
+/* A cena da montanha: a foto num <picture> e a trilha num SVG por cima.
+
+   O SVG tem o viewBox e o preserveAspectRatio (slice) do kit. A foto não está
+   dentro dele (assim ela pode ter srcset e WebP), então esta folha reproduz a
+   mesma conta: escala s = max(largura / vw, altura / vh), e a foto, que mede
+   W × H no espaço do SVG, é posta onde o slice a poria. As medidas de cada
+   quadro (q-*) são as de trilhas/templatetags/montanha.py:QUADROS, e o teste
+   tests_montanha confere uma contra a outra. */
+.cena{
+  --ax:.5;--ay:.5;--W:1192;--H:620;
+  position:relative;width:100%;overflow:hidden;background:#0c2530;
+  container-type:size;aspect-ratio:var(--vw) / var(--vh);
+}
+.cena-foto img{
+  --s:max(100cqw / var(--vw), 100cqh / var(--vh));
+  position:absolute;max-width:none;display:block;
+  width:calc(var(--W) * var(--s));height:calc(var(--H) * var(--s));
+  left:calc(var(--ax) * 100cqw - (var(--vx) + var(--ax) * var(--vw)) * var(--s));
+  top:calc(var(--ay) * 100cqh - (var(--vy) + var(--ay) * var(--vh)) * var(--s));
+}
+.cena .map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cena.enche{position:absolute;inset:0;aspect-ratio:auto}
+
+.q-cheio{--vx:0;--vy:0;--vw:1192;--vh:620}
+.q-painel{--vx:0;--vy:118;--vw:1192;--vh:480}
+.q-placa{--vx:0;--vy:40;--vw:1192;--vh:540}
+.q-vazio{--vx:0;--vy:0;--vw:1192;--vh:620;--ax:1}
+.q-lado{--vx:746;--vy:60;--vw:320;--vh:560}
+.q-entrada{--vx:470;--vy:0;--vw:640;--vh:620}
+.q-trecho{--vx:0;--vy:0;--vw:1192;--vh:420;--H:420}
+@media(max-width:760px){
+  .cena{--ax:.5;--W:390;--H:460}
+  .q-cheio{--vx:0;--vy:0;--vw:390;--vh:460}
+  .q-painel{--vx:0;--vy:50;--vw:390;--vh:300}
+  .q-placa{--vx:0;--vy:40;--vw:390;--vh:340}
+  .q-vazio{--vx:0;--vy:30;--vw:390;--vh:340}
+  .q-entrada{--vx:0;--vy:-60;--vw:390;--vh:320}
+  .q-trecho{--vx:0;--vy:0;--vw:390;--vh:300;--H:300}
+}
+
+/* Rótulos da trilha: claros sobre a foto, com contorno da cor da noite. */
+.map .nm{font:500 17px 'Mona Sans',sans-serif;fill:#f3efe4;paint-order:stroke;stroke:#0c2530;stroke-width:4px;stroke-linejoin:round}
+.map .nm.now{font-weight:600;fill:#ffd678}
+.mini{width:100%;height:auto;display:block}
+.mini .falta{fill:var(--trk)}
+.mini .andou{fill:var(--way)}
+
+/* Espera (21, 28, 31): o pontilhado cresce em 4 s e recomeça. */
+@media(prefers-reduced-motion:no-preference){
+  .espera .cresce{stroke-dasharray:1 1;animation:cresce 4s linear infinite}
+}
+@keyframes cresce{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

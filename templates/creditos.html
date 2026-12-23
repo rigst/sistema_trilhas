@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Créditos · Trilhas de Estudo{% endblock %}
+{% block body_class %}t-creditos{% endblock %}
+
+{% block content %}
+<div class="w ph">
+  <h1>Créditos</h1>
+  <p>De onde vêm o relevo das cenas e as fontes do app.</p>
+</div>
+<section class="w creditos">
+  <h2>Relevo</h2>
+  <p>A montanha das cenas é o Aconcágua, desenhada a partir do conjunto público <a href="https://registry.opendata.aws/terrain-tiles/" rel="noopener">Terrain Tiles</a> (AWS Open Data). Atribuição pedida pela fonte (<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" rel="noopener">tilezen/joerd, attribution.md</a>):</p>
+  <ul>
+    <li lang="en">Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration</li>
+    <li lang="en">Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</li>
+  </ul>
+  <h2>Fontes</h2>
+  <p>Mona Sans (GitHub), National Park e Geist Mono (Vercel), sob a SIL Open Font License 1.1. A licença completa está em <a href="{% static 'fonts/OFL.txt' %}">OFL.txt</a>.</p>
+</section>
+{% endblock %}
