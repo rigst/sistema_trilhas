@@ -1,0 +1,21 @@
+{% load md %}
+{# Uma questão corrigida: enunciado à esquerda; à direita o que marcou e, se errou, o certo. #}
+<div class="er">
+  <i>{{ item.questao.ordem }}</i>
+  <div class="markdown-body">{{ item.enunciado_html }}</div>
+  <div>
+    {% if item.resposta %}
+      <small>Você marcou</small>
+      {% if item.escolhida_letra %}
+        <div class="markdown-body">{{ item.escolhida_letra }}) {{ item.escolhida_texto|md_inline }}</div>
+      {% else %}
+        <p class="q">em branco</p>
+      {% endif %}
+      {% if item.errou %}
+        <small>O certo é</small>
+        <div class="markdown-body sc">{{ item.correta_letra }}) {{ item.correta_texto|md_inline }}</div>
+      {% endif %}
+      {% if item.feedback_html %}<div class="markdown-body q">{{ item.feedback_html }}</div>{% endif %}
+    {% endif %}
+  </div>
+</div>

@@ -1,62 +1,65 @@
 {% extends "base.html" %}
+{% load montanha %}
 {% block title %}Perguntas · {{ trilha.titulo|default:"Nova trilha" }}{% endblock %}
+{% block body_class %}{% if trilha.status == 'gerando_perguntas' or trilha.status == 'erro' %}t-bl{% else %}t-perguntas{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page narrow">
 {% if trilha.status == 'gerando_perguntas' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Preparando algumas perguntas…</h2>
-    <p class="sub" style="margin:.4rem auto 1.3rem">A IA está montando perguntas para entender seu ponto de partida e seus objetivos.</p>
-    <div class="pbar"><i></i></div>
-    <div class="steps" style="justify-content:center"><span class="now">Analisando o tema</span><span>Formulando perguntas</span></div>
-  </div>
+  <section class="bl esc" aria-live="polite">
+    {% cena_espera 0.2 %}
+    <div class="in">
+      <h1>Preparando algumas perguntas</h1>
+      <p>A IA está montando perguntas para entender seu ponto de partida e seus objetivos.</p>
+      <ul class="et">
+        <li class="ag"><i></i>Analisando o tema</li>
+        <li class="es"><i></i>Formulando perguntas</li>
+      </ul>
+    </div>
+  </section>
 
 {% elif trilha.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Algo deu errado</h2>
-    <p class="sub" style="margin:.4rem auto 1.3rem">{{ trilha.erro|default:"Não foi possível gerar as perguntas." }}</p>
-    <a class="btn btn-primary" href="{% url 'trilhas:criar' %}">Tentar de novo</a>
-  </div>
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Algo deu errado</h1>
+      <p>{{ trilha.erro|default:"Não foi possível gerar as perguntas." }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'trilhas:criar' %}">Tentar de novo</a></div>
+    </div>
+  </section>
 
 {% else %}
-  <div class="page-head">
-    <div class="eyebrow">Passo 2 de 3</div>
-    <h1 class="h1">Vamos afinar seu plano</h1>
-    <p class="sub">Responda o que puder: quanto melhores as respostas, melhor a trilha.</p>
+  {# 27: as perguntas da IA. Escolha única vira opções; aberta, um campo. #}
+  <div class="w ph">
+    <h1>Vamos afinar seu plano</h1>
+    <p>Responda o que puder: quanto melhores as respostas, melhor a trilha.</p>
+    <p class="tema">Tema: {{ trilha.tema_livre }}</p>
   </div>
-  <div class="card pad-sm" style="margin-bottom:1.2rem"><strong>Tema:</strong> <span class="muted">{{ trilha.tema_livre }}</span></div>
-
-  <form method="post" action="{% url 'trilhas:perguntas' trilha.pk %}">
+  <form class="w fm" method="post" action="{% url 'trilhas:perguntas' trilha.pk %}">
     {% csrf_token %}
     {% for p in trilha.perguntas.all %}
-      <div class="field">
-        <label for="pergunta_{{ p.pk }}"><span class="muted" style="color:var(--teal)">{{ p.ordem }}.</span> {{ p.pergunta }}</label>
+      <div class="f">
         {% if p.tipo == 'escolha_unica' and p.opcoes %}
-          <select id="pergunta_{{ p.pk }}" name="pergunta_{{ p.pk }}">
-            <option value="">Selecione…</option>
-            {% for op in p.opcoes %}<option value="{{ op }}">{{ op }}</option>{% endfor %}
-          </select>
+          <b id="pergunta-{{ p.pk }}">{{ p.pergunta }}</b>
+          <div class="rd" role="radiogroup" aria-labelledby="pergunta-{{ p.pk }}">
+            {% for op in p.opcoes %}<label><input type="radio" name="pergunta_{{ p.pk }}" value="{{ op }}">{{ op }}</label>{% endfor %}
+          </div>
         {% else %}
+          <label for="pergunta_{{ p.pk }}">{{ p.pergunta }}</label>
           <textarea id="pergunta_{{ p.pk }}" name="pergunta_{{ p.pk }}" rows="2"></textarea>
         {% endif %}
       </div>
     {% endfor %}
-    <div class="form-actions">
-      <a class="btn btn-ghost" href="{% url 'dashboard' %}">Depois</a>
-      <button type="submit" class="btn btn-primary">Gerar meu plano →</button>
+    <div class="ft">
+      <a class="btn2" href="{% url 'dashboard' %}">Depois</a>
+      <button type="submit" class="btn">Gerar meu plano <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
     </div>
   </form>
-
-  <div class="desistir-row">
-    <form method="post" action="{% url 'trilhas:excluir' trilha.pk %}"
-          data-confirmar="{% if trilha.reembolsavel %}Desistir desta trilha? Ela será excluída e o diamante usado para criá-la será devolvido.{% else %}Desistir e excluir esta trilha? Esta ação não pode ser desfeita.{% endif %}">
-      {% csrf_token %}
-      <button type="submit" class="link-desistir">Desistir da trilha{% if trilha.reembolsavel %} <span class="muted">(diamante devolvido)</span>{% endif %}</button>
-    </form>
-  </div>
+  <form class="w fm" method="post" action="{% url 'trilhas:excluir' trilha.pk %}"
+        data-confirmar="{% if trilha.reembolsavel %}Desistir desta trilha? Ela será excluída e o diamante usado para criá-la será devolvido.{% else %}Desistir e excluir esta trilha? Esta ação não pode ser desfeita.{% endif %}">
+    {% csrf_token %}
+    <button type="submit" class="lk">Desistir da trilha{% if trilha.reembolsavel %} (diamante devolvido){% endif %}</button>
+  </form>
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}

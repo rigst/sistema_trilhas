@@ -1,0 +1,16 @@
+{% load montanha %}
+{# Uma trilha na lista do painel: nome, onde está e a barra de um segmento por nível. #}
+{% if trilha.status in em_criacao %}
+  <a class="tr" href="{% url 'trilhas:perguntas' trilha.pk %}" data-search="{{ trilha.titulo|default:trilha.tema_livre|lower }} {{ trilha.categoria_display|lower }}">
+    <span><b>{{ trilha.titulo|default:trilha.tema_livre|truncatechars:64 }}</b><span class="q">{% if trilha.status == 'aguardando_respostas' %}Falta responder às perguntas{% else %}{{ trilha.get_status_display }}{% endif %}</span></span>
+    <span class="q">Continuar a criação</span>
+  </a>
+{% else %}
+  <a class="tr{% if not trilha.ativa %} tr--off{% endif %}" href="{% url 'trilhas:detalhe' trilha.pk %}" data-search="{{ trilha.titulo|default:trilha.tema_livre|lower }} {{ trilha.descricao|lower }} {{ trilha.categoria_display|lower }}">
+    <span>
+      <b>{{ trilha.titulo|default:trilha.tema_livre|truncatechars:64 }}</b>
+      <span class="q">{% if trilha.status == 'gerando_sumario' or trilha.status == 'erro' %}{{ trilha.get_status_display }}{% elif trilha.niveis_aprovados %}{{ trilha.niveis_aprovados }} de {{ trilha.total_niveis }} níveis{% if not trilha.ativa %}, desativada{% endif %}{% elif trilha.status == 'em_andamento' %}0 de {{ trilha.total_niveis }} níveis{% else %}Ainda não começou{% endif %}</span>
+    </span>
+    {% mini_trilha trilha %}
+  </a>
+{% endif %}

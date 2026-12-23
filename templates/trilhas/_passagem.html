@@ -1,0 +1,12 @@
+{# Passagem automática dos cards (19). O tempo escolhido fica em trilhas-autoplay (deck.js). #}
+<dialog class="pa" id="autoplay-panel" aria-label="Passagem automática" open hidden>
+  <div class="pa-topo"><h2>Passar sozinho a cada</h2><button type="button" aria-label="Fechar" data-fecha-painel><svg class="ic-svg" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <fieldset class="tp" aria-label="Tempo em cada card">
+    <button type="button" data-autoplay="5" aria-label="5 segundos">5 s</button>
+    <button type="button" data-autoplay="8" aria-label="8 segundos">8 s</button>
+    <button type="button" data-autoplay="12" aria-label="12 segundos">12 s</button>
+    <button type="button" data-autoplay="20" aria-label="20 segundos">20 s</button>
+  </fieldset>
+  <p>O leitor avança ao fim do tempo. Navegar manualmente reinicia a contagem.</p>
+  <div class="tz"><button type="button" class="btn2" id="ap-stop">Parar</button><button type="button" class="btn" id="ap-toggle"><span class="ap-label">Iniciar</span></button></div>
+</dialog>

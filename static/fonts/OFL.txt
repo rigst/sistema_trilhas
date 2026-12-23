@@ -1,9 +1,14 @@
+Fontes do Trilhas, servidas do próprio app (static/fonts/), sem chamada a
+serviço de fontes em tempo de execução. Os arquivos são os recortes latin e
+latin-ext distribuídos pelo Google Fonts, sem outra alteração.
+
 =================================================================
-Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)
+Mona Sans: mona-sans-latin.woff2, mona-sans-latin-ext.woff2
+Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
-This license is copied below, and is also available with a FAQ at: https://scripts.sil.org/OFL
+This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 
 
 -----------------------------------------------------------
@@ -94,11 +99,12 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 =================================================================
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+National Park: national-park-latin.woff2, national-park-latin-ext.woff2
+Copyright 2024 The National Park Project Authors (https://github.com/benhoepner/National-Park)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
+
+This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 
 
 -----------------------------------------------------------
@@ -189,11 +195,12 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 =================================================================
-Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Geist Mono: geist-mono-latin.woff2, geist-mono-latin-ext.woff2
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 
-This license is copied below, and is also available with a FAQ at: https://scripts.sil.org/OFL
+This license is copied below, and is also available with a FAQ at: https://openfontlicense.org
 
 
 -----------------------------------------------------------
@@ -209,7 +216,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
+fonts, including any derivative works, can be bundled, embedded, 
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The

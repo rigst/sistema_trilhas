@@ -1,0 +1,7 @@
+{# Um campo de formulário de conta: rótulo, entrada e erro, com a borda de erro quando há. #}
+<div class="campo{% if campo.errors or erro_geral %} bad1{% endif %}">
+  <label for="{{ campo.id_for_label }}">{{ rotulo }}</label>
+  {{ campo }}
+  {{ campo.errors }}
+  {% if ajuda and campo.help_text %}<div class="h">{{ campo.help_text }}</div>{% endif %}
+</div>

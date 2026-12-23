@@ -1,15 +1,10 @@
 {% load static %}
 {% comment %}
-Chat de dúvidas: botão na quina e painel. O botão mora na coluna do FAB de
-leitura (o partial é incluído ali dentro), então herda posição e z-index.
+Chat de dúvidas (16, 17): painel à direita, por cima da página. Quem abre são
+os botões com data-chat-abrir (menu lateral, barra do topo no celular e barra
+do leitor). Os ids são os que static/js/chat.js e os testes usam.
 {% endcomment %}
-<button class="reader-fab-btn chat-fab-btn" id="chat-abrir" type="button"
-        aria-expanded="false" aria-controls="chat-painel" title="Tirar uma dúvida">
-  <svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg>
-  <span class="visually-hidden">Abrir o chat de dúvidas</span>
-</button>
-
-<div class="chat-panel" id="chat-painel" role="dialog" aria-label="Chat de dúvidas"
+<dialog class="ch" id="chat-painel" aria-labelledby="chat-titulo" open
      data-enviar="{% url 'chat:enviar' %}"
      data-historico="{% url 'chat:historico' %}"
      data-limpar="{% url 'chat:limpar' %}"
@@ -18,40 +13,34 @@ leitura (o partial é incluído ali dentro), então herda posição e z-index.
      data-max="{{ chat_max_chars }}"
      hidden>
   {% csrf_token %}
-  <header class="chat-topo">
+  <header>
     <div>
-      <p class="chat-titulo">Tirar uma dúvida</p>
-      <p class="chat-sub" id="chat-contexto">Sobre o que você está estudando</p>
+      <h2 id="chat-titulo">Tirar uma dúvida</h2>
+      <p id="chat-contexto">Sobre o que você está estudando</p>
     </div>
-    <button type="button" class="chat-acao" id="chat-salvas" aria-expanded="false"
-            aria-controls="chat-lista" title="Conversas salvas">
-      <svg class="ic" aria-hidden="true"><use href="#ic-list"/></svg>
-      <span class="visually-hidden">Ver as conversas salvas</span>
+    <button type="button" id="chat-salvas" aria-expanded="false" aria-controls="chat-lista" aria-label="Conversas salvas">
+      <svg class="ic-svg" width="20" height="20" aria-hidden="true"><use href="#i-lista"/></svg>
     </button>
-    <button type="button" class="chat-acao" id="chat-fechar" title="Fechar">
-      <svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg>
-      <span class="visually-hidden">Fechar o chat</span>
+    <button type="button" id="chat-fechar" aria-label="Fechar">
+      <svg class="ic-svg" aria-hidden="true"><use href="#i-x"/></svg>
     </button>
   </header>
 
-  <div class="chat-fluxo" id="chat-fluxo" role="log" aria-live="polite" aria-label="Conversa">
+  <div class="fl" id="chat-fluxo" role="log" aria-live="polite" aria-label="Conversa">
     <p class="chat-vazio" id="chat-vazio">
       Pergunte sobre o que está estudando agora. Respondo dentro das suas trilhas.
       Para um assunto novo, vale criar uma trilha dele.
     </p>
   </div>
 
-  <div class="chat-lista" id="chat-lista" role="list" aria-label="Conversas salvas" hidden></div>
+  <ul class="fl chat-lista" id="chat-lista" aria-label="Conversas salvas" hidden></ul>
 
-  <form class="chat-form" id="chat-form">
-    <label class="visually-hidden" for="chat-pergunta">Sua dúvida</label>
+  <form class="wr" id="chat-form">
+    <label class="vh" for="chat-pergunta">Sua dúvida</label>
     <textarea id="chat-pergunta" name="pergunta" rows="1" maxlength="{{ chat_max_chars }}"
               placeholder="Qual é a sua dúvida?" autocomplete="off"></textarea>
-    <button type="submit" class="chat-enviar" id="chat-enviar" title="Enviar">
-      <svg class="ic" aria-hidden="true"><use href="#ic-enviar"/></svg>
-      <span class="visually-hidden">Enviar a pergunta</span>
-    </button>
+    <button type="submit" class="btn" id="chat-enviar">Perguntar</button>
   </form>
   <p class="chat-rodape" id="chat-rodape"></p>
-</div>
+</dialog>
 <script src="{% static 'js/chat.js' %}" defer></script>

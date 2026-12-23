@@ -105,14 +105,15 @@ def test_aviso_aparece_como_toast_e_o_x_dispensa(live_server, pagina):
     pagina.goto(f"{live_server.url}/trilhas/{trilha.pk}/")
     pagina.click("text=Reativar trilha")
 
-    toast = pagina.locator(".toast")
-    expect(toast).to_be_visible()
-    expect(toast).to_contain_text("Trilha reativada")
-    # Cartão flutuante, não bloco no fluxo: sai da caixa do <main>.
-    assert toast.evaluate("el => getComputedStyle(el.parentElement).position") == "fixed"
+    aviso = pagina.locator(".ms")
+    expect(aviso).to_be_visible()
+    expect(aviso).to_contain_text("Trilha reativada")
+    # No redesenho (37) o aviso é uma faixa no topo do conteúdo, dentro do <main>,
+    # e não mais um cartão flutuante.
+    assert aviso.evaluate("el => el.closest('main') !== null")
 
-    pagina.click(".toast-fechar")
-    expect(toast).to_have_count(0)
+    pagina.click(".ms [data-dispensar]")
+    expect(aviso).to_have_count(0)
 
 
 def test_chat_de_duvidas_abre_e_fecha(live_server, pagina):
@@ -130,8 +131,9 @@ def test_chat_de_duvidas_abre_e_fecha(live_server, pagina):
 
     botao.click()
     expect(painel).to_be_visible()
-    # Flutuante de verdade: sai da caixa do <main> e fica na quina.
-    assert painel.evaluate("el => getComputedStyle(el.parentElement).position") == "fixed"
+    # Flutuante de verdade: fixo por cima da página, fora da caixa do <main>.
+    assert painel.evaluate("el => getComputedStyle(el).position") == "fixed"
+    assert painel.evaluate("el => el.closest('main') === null")
     expect(pagina.locator("#chat-pergunta")).to_be_focused()
 
     # A lista de conversas salvas troca de lugar com o fluxo da conversa.
@@ -165,7 +167,8 @@ def test_no_celular_o_campo_do_chat_fica_acima_do_teclado(live_server, celular):
             status=Mensagem.Status.PRONTA,
         )
     entrar(celular, live_server, usuario)
-    celular.click("#chat-abrir")
+    # No celular o botão é o "Dúvida" da barra do topo (o do menu fica na gaveta).
+    celular.click("[data-chat-abrir]:visible")
     expect(celular.locator(".chat-bolha")).to_have_count(30)
 
     teclado = 340

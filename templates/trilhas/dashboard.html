@@ -1,390 +1,60 @@
 {% extends "base.html" %}
-{% load md %}
+{% load static montanha %}
 {% block title %}Minhas trilhas · Trilhas de Estudo{% endblock %}
+{% block body_class %}t-painel{% endblock %}
 
 {% block content %}
-<section class="page">
-  <div class="spread page-head dash-head">
-    <div>
-      <div class="eyebrow">Mapa de expedição</div>
-      <h1 class="h1" id="dash-greeting">Minhas trilhas</h1>
-      <p class="sub" id="dash-sub">Continue de onde parou ou comece a dominar algo novo.</p>
-    </div>
-    <div class="home-actions">
-      {% if pode_estudar and not continuar %}
-        <a class="btn btn-primary" href="{% url 'trilhas:estudar_agora' %}"><svg class="ic" aria-hidden="true"><use href="#ic-play"/></svg> Estudar agora</a>
-      {% endif %}
-      {% if trilhas %}
-        <a class="btn btn-mentor btn-app-gradient" href="{% url 'trilhas:mentor' %}"><svg class="ic" aria-hidden="true"><use href="#ic-compass"/></svg> Mentor</a>
-      {% endif %}
-      <a class="btn btn-ghost" href="{% url 'trilhas:criar' %}"><svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg> Nova trilha</a>
-      {% if trilhas %}
-        <a class="btn btn-ghost" href="{% url 'trilhas:sugestoes' %}"><svg class="ic" aria-hidden="true"><use href="#ic-spark"/></svg> Sugestões</a>
-      {% endif %}
-      <a class="btn btn-ghost" href="{% url 'trilhas:salvos' %}"><svg class="ic" aria-hidden="true"><use href="#ic-bookmark"/></svg> Salvos</a>
-    </div>
-  </div>
-
-  <div class="dash-stats">
-    <div class="xp-widget">
-      <div class="xp-widget-top">
-        <div class="xp-widget-info">
-          <span class="xp-nivel-badge">Nv.{{ nivel_xp }}</span>
-          <span class="xp-total">{{ xp }} XP</span>
-          {% if xp_hoje %}<span class="xp-hoje-badge">+{{ xp_hoje }} hoje</span>{% endif %}
-          {% if streak_dias %}<span class="xp-streak"><svg class="ic" aria-hidden="true"><use href="#ic-flame"/></svg> {{ streak_dias }}</span>{% endif %}
-        </div>
-        <span class="xp-widget-meta">{{ xp_no_nivel }}/{{ xp_prox_nivel }} → Nv.{{ nivel_xp|add:1 }}</span>
-      </div>
-      <div class="xp-widget-track" role="progressbar" aria-valuenow="{{ xp_no_nivel }}" aria-valuemin="0" aria-valuemax="{{ xp_prox_nivel }}">
-        <i style="width:{{ xp_no_nivel_pct }}%"></i>
-      </div>
-      <div class="xp-semana">
-        {% for dia in dias_semana %}
-          <div class="xp-dia{% if dia.ativo %} xp-dia--on{% endif %}{% if dia.hoje %} xp-dia--hoje{% endif %}">
-            <span class="xp-dia-dot"></span>
-            <span class="xp-dia-nome">{{ dia.nome }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="diamante-widget" title="Diamantes para criar trilhas">
-      <span class="dw-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-diamante"/></svg></span>
-      <div class="dw-body">
-        <span class="dw-count">{{ diamantes }} diamante{{ diamantes|pluralize }}</span>
-        <span class="dw-meta">Faltam {{ xp_para_proximo_diamante }} XP para o próximo</span>
-      </div>
-    </div>
-
-    {% if quota and quota.pct >= 70 %}
-      <div class="quota-bar" title="Uso mensal de geração por IA">
-        <div class="quota-bar-head">
-          <span class="quota-bar-label">
-            {% if quota.is_visitor %}Cota de visitante{% else %}Cota de IA deste mês{% endif %}
-          </span>
-          <span class="quota-bar-pct">{{ quota.pct }}%</span>
-        </div>
-        <div class="quota-bar-track" role="progressbar" aria-valuenow="{{ quota.pct }}" aria-valuemin="0" aria-valuemax="100">
-          <i style="width:{{ quota.pct }}%{% if quota.pct >= 90 %};background:var(--danger,#c0392b){% endif %}"></i>
-        </div>
-      </div>
-    {% endif %}
-  </div>
-
-  {% if continuar %}
-    <a class="continue-hero" href="{% url 'trilhas:topico' continuar.nivel.pk continuar.sub.ordem %}">
-      <span class="ch-cta" aria-hidden="true"><svg class="ic"><use href="#ic-play"/></svg></span>
-      <span class="ch-main">
-        <span class="ch-eyebrow">Continuar de onde parou</span>
-        <span class="ch-title">{{ continuar.sub.titulo }}</span>
-        <span class="ch-path">{{ continuar.trilha.titulo }} · {{ continuar.nivel.titulo }}</span>
-        <span class="ch-bar" aria-hidden="true"><i style="width:{{ continuar.nivel.leitura_pct }}%"></i></span>
-      </span>
-      <span class="ch-cta ch-cta--r" aria-hidden="true"><svg class="ic"><use href="#ic-chev-r"/></svg></span>
-    </a>
-  {% endif %}
-
-  {% if feed_revisao or pode_revisar and not quiz_feito_hoje %}
-    <section class="feed-hoje" id="feed-hoje">
-      {% csrf_token %}
-      <div class="feed-head">
-        <h2 class="h3" style="margin:0">Para hoje</h2>
-        <span class="muted" style="font-size:.85rem">memória se constrói voltando — 30 segundos por card</span>
-      </div>
-
-      {% for item in feed_revisao %}{% with nivel=item.nivel questao=item.questao %}
-        <article class="flashcard" data-url="{% url 'avaliacoes:revisao_rapida' nivel.pk %}"
-                 {% if questao %}data-gabarito="{{ questao.gabarito }}"{% endif %}>
-          <div class="fc-tag"><span class="fc-dot"></span> Revisão devida · {{ nivel.trilha.titulo }} · {{ nivel.titulo }}</div>
-          {% if questao %}
-            <div class="fc-pergunta fc-enunciado markdown-body">{{ questao.enunciado }}</div>
-            <div class="fc-opts" role="group" aria-label="Alternativas">
-              {% for a in questao.alternativas|slice:":4" %}
-                <button type="button" class="fc-opt" data-letra="{{ a.letra|upper }}">
-                  <span class="fc-opt-letra">{{ a.letra|upper }}</span> <span class="fc-opt-texto markdown-body">{{ a.texto|md_inline }}</span>
-                </button>
-              {% endfor %}
-            </div>
-            <div class="fc-verso" hidden>
-              <p class="fc-resultado" aria-live="polite"></p>
-              {% if questao.explicacao %}<div class="fc-resumo markdown-body">{{ questao.explicacao }}</div>{% endif %}
-            </div>
-          {% else %}
-            <h3 class="fc-pergunta">O que você lembra de "{{ nivel.titulo }}"?</h3>
-            <p class="fc-hint">Tente responder de cabeça antes de virar o card.</p>
-            <button type="button" class="btn btn-ghost fc-virar">Virar o card</button>
-            <div class="fc-verso" hidden>
-              {% if nivel.resumo %}<p class="fc-resumo">{{ nivel.resumo }}</p>{% endif %}
-              <ul class="fc-topicos">
-                {% for s in nivel.subtopicos.all %}<li>{{ s.titulo }}</li>{% endfor %}
-              </ul>
-              <div class="fc-acoes">
-                <button type="button" class="btn btn-primary fc-btn" data-resposta="lembrei">Lembrei bem</button>
-                <button type="button" class="btn btn-ghost fc-btn" data-resposta="rever">Preciso rever</button>
-              </div>
-            </div>
-          {% endif %}
-          <div class="fc-feito" hidden></div>
-        </article>
-      {% endwith %}{% endfor %}
-
-      {% if pode_revisar and not quiz_feito_hoje %}
-        <article class="flashcard flashcard--quiz">
-          <div class="fc-tag"><span class="fc-dot fc-dot--quiz"></span> Quiz do dia</div>
-          <h3 class="fc-pergunta">Perguntas rápidas sobre o que você já concluiu</h3>
-          <p class="fc-hint">Um deck de questões misturando suas trilhas — e a revisão espaçada se reagenda sozinha.</p>
-          <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}
-            <button type="submit" class="btn btn-primary">Começar o quiz →</button>
-          </form>
-        </article>
-      {% endif %}
-    </section>
-  {% endif %}
-
-  {% if medalhas %}
-    <section class="medal-case">
-      <div class="medal-case-head">
-        <div>
-          <div class="eyebrow">Suas conquistas</div>
-          <h2 class="h3" style="margin:0">Sala de troféus</h2>
-        </div>
-        <span class="muted" style="font-size:.85rem">{{ medalhas|length }} troféu{{ medalhas|length|pluralize }}</span>
-      </div>
-      <div class="medal-shelf-outer">
-        <div class="medal-shelf">
-          {% for m in medalhas %}
-            <a class="medal medal--{{ m.tier }}" href="{% url 'trilhas:detalhe' m.trilha.pk %}" title="{{ m.nome }}: {{ m.tier_label }}">
-              <span class="medal-trophy" aria-hidden="true">
-                <svg class="trophy-svg" viewBox="0 0 64 64"><use href="#ic-trophy"/></svg>
-                <span class="medal-mono">{{ m.sigla }}</span>
-              </span>
-              <span class="medal-tier-label">{{ m.tier_label }}</span>
-              <span class="medal-stars" aria-label="{{ m.estrelas }} de {{ m.total }} níveis">
-                {% for on in m.pips %}<i class="{% if on %}on{% endif %}"></i>{% endfor %}
-              </span>
-              <span class="medal-name">{{ m.nome }}</span>
-            </a>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-  {% endif %}
-
-  {% if trilhas %}
-    {% if trilhas|length > 3 %}
-      <div class="trilha-search">
-        <input type="search" id="trilha-search" placeholder="Buscar trilha por nome, tema ou categoria…"
-               aria-label="Buscar trilha" autocomplete="off">
-        <p class="trilha-search-empty" id="trilha-search-empty" hidden>Nenhuma trilha encontrada.</p>
-      </div>
-    {% endif %}
-    <div class="trilha-grid">
-      {% for trilha in ativas_sorted %}{% include 'partials/trilha_card.html' %}{% endfor %}
-    </div>
-
-    <p class="trilha-count">{{ n_ativas }} trilha{{ n_ativas|pluralize }} ativa{{ n_ativas|pluralize }}</p>
-
-    {% if desativadas %}
-      <details class="folder folder--off">
-        <summary class="folder-head">
-          <span class="folder-name">Desativadas</span>
-          <span class="folder-count">{{ desativadas|length }}</span>
-        </summary>
-        <div class="trilha-grid">
-          {% for trilha in desativadas %}{% include 'partials/trilha_card.html' %}{% endfor %}
-        </div>
-      </details>
-    {% endif %}
-
-    <p class="xp-legenda">
-      <span class="xp-legenda-titulo">XP por tarefa:</span>
-      {% for nome, xp in xp_tabela %}<span class="xp-legenda-item">{{ nome }} <b>+{{ xp }}</b></span>{% if not forloop.last %}<span class="xp-legenda-sep">·</span>{% endif %}{% endfor %}
-    </p>
-    <p class="xp-legenda">
-      <span class="xp-legenda-titulo">Diamantes:</span>
-      <span class="xp-legenda-item">A cada <b>{{ diamante_xp_regra }} XP</b> acumulado</span>
-      <span class="xp-legenda-sep">·</span>
-      <span class="xp-legenda-item">A cada <b>{{ diamante_niveis_regra }} níveis</b> de jogador</span>
-    </p>
-  {% else %}
-    <div class="empty">
-      <h3>Você ainda não tem trilhas</h3>
+{% if not trilhas %}
+  {# 02: sem trilha, a montanha apagada. #}
+  <section class="bl esc">
+    {% cena_vazia %}
+    <div class="in in-alto">
+      <h1>Você ainda não tem trilhas</h1>
       <p>Descreva um tema que queira dominar e deixe a IA montar o plano de estudos.</p>
-      <a class="btn btn-primary" href="{% url 'trilhas:criar' %}">Criar minha primeira trilha</a>
+      <a class="btn" href="{% url 'trilhas:criar' %}">Criar minha primeira trilha <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
     </div>
+  </section>
+{% else %}
+  {% if continuar %}
+    <section class="hero esc">
+      <div class="say">
+        <h1>{{ continuar.sub.titulo }}</h1>
+        <p>É o próximo tópico de {{ continuar.nivel.titulo }}, o nível {{ continuar.nivel.ordem }} de {{ continuar.trilha.titulo }}.</p>
+        <a class="btn" href="{% url 'trilhas:topico' continuar.nivel.pk continuar.sub.ordem %}">Continuar a leitura <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+      </div>
+      <div class="view">{% cena_trilha continuar.trilha "painel" %}</div>
+    </section>
+  {% else %}
+    <section class="hero esc">
+      <div class="say">
+        <h1>Minhas trilhas</h1>
+        <p>Continue de onde parou ou comece a dominar algo novo.</p>
+        <a class="btn" href="{% url 'trilhas:criar' %}">Nova trilha <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+      </div>
+      <div class="view">{% cena_vazia "painel" "noite" %}</div>
+    </section>
   {% endif %}
-</section>
+
+  <section class="w two">
+    <div>
+      <div class="hd"><h2>Suas trilhas</h2><a class="btn2" href="{% url 'trilhas:criar' %}">Nova trilha</a></div>
+      {% if trilhas|length > 3 %}
+        <input class="bs" type="search" id="trilha-search" aria-label="Buscar trilha" placeholder="Nome, tema ou categoria" autocomplete="off">
+        <p class="off" id="trilha-search-empty" hidden>Nenhuma trilha encontrada.</p>
+      {% endif %}
+      {% for trilha in ativas_sorted %}{% include 'partials/trilha_linha.html' %}{% endfor %}
+      {% if desativadas %}
+        <details class="dz">
+          <summary>{{ desativadas|length }} trilha{{ desativadas|length|pluralize }} desativada{{ desativadas|length|pluralize }}</summary>
+          {% for trilha in desativadas %}{% include 'partials/trilha_linha.html' %}{% endfor %}
+        </details>
+      {% endif %}
+    </div>
+    {% include 'partials/para_lembrar.html' %}
+  </section>
+
+  {% include 'partials/ritmo.html' %}
+{% endif %}
 {% endblock %}
 
-{% block scripts %}
-<script nonce="{{ request.csp_nonce }}">
-// Saudação personalizada no cabeçalho da dashboard.
-(() => {
-  const h = new Date().getHours();
-  const cumprimento = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-  const nome = '{{ user.get_short_name|default:user.username|escapejs }}';
-  const streak = {{ streak_dias|default:0 }};
-  const xpHoje = {{ xp_hoje|default:0 }};
-  const greeting = document.getElementById('dash-greeting');
-  const sub = document.getElementById('dash-sub');
-  if (!greeting) return;
-  if (streak >= 3) {
-    greeting.textContent = `${cumprimento}, ${nome}!`;
-    sub.textContent = `🔥 ${streak} dias seguidos estudando — não perca agora.`;
-  } else if (streak > 0) {
-    greeting.textContent = `${cumprimento}, ${nome}!`;
-    sub.textContent = xpHoje > 0
-      ? `Já somou +${xpHoje} XP hoje. Continue!`
-      : 'Que tal estudar hoje e começar uma sequência?';
-  } else if (xpHoje > 0) {
-    greeting.textContent = `${cumprimento}!`;
-    sub.textContent = `Já somou +${xpHoje} XP hoje. Bora continuar?`;
-  } else {
-    greeting.textContent = `${cumprimento}!`;
-  }
-})();
-
-// Capa-constelação: desenha o mini-mapa da trilha (nós = níveis; os já
-// aprovados ficam acesos). Determinístico por trilha (seed = pk).
-(() => {
-  const NS = "http://www.w3.org/2000/svg";
-  const mulberry = (seed) => () => {
-    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  document.querySelectorAll(".tc-cover[data-seed]").forEach((cover) => {
-    const r = mulberry((+cover.dataset.seed || 1) * 2654435761);
-    const total = Math.min(Math.max(+cover.dataset.total || 5, 4), 9);
-    const done = Math.min(+cover.dataset.done || 0, total);
-    const W = 130, H = 40;
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-    // Poeira de fundo (estrelas distantes).
-    for (let i = 0; i < 14; i++) {
-      const s = document.createElementNS(NS, "circle");
-      s.setAttribute("class", "speck");
-      s.setAttribute("cx", (r() * W).toFixed(1));
-      s.setAttribute("cy", (r() * H).toFixed(1));
-      s.setAttribute("r", (0.4 + r() * 0.5).toFixed(2));
-      svg.appendChild(s);
-    }
-    // O caminho da trilha: nós serpenteando da esquerda à direita.
-    const pts = [];
-    for (let i = 0; i < total; i++) {
-      const x = 12 + ((W - 44) * i) / (total - 1) + (r() - 0.5) * 7;
-      const y = 10 + (H - 20) * r();
-      pts.push([x, y]);
-    }
-    const path = document.createElementNS(NS, "path");
-    path.setAttribute("class", "trail");
-    path.setAttribute("d", pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" "));
-    svg.appendChild(path);
-    pts.forEach((p, i) => {
-      const c = document.createElementNS(NS, "circle");
-      if (i < done) c.setAttribute("class", "done");
-      c.setAttribute("cx", p[0].toFixed(1));
-      c.setAttribute("cy", p[1].toFixed(1));
-      c.setAttribute("r", i < done ? 2.6 : 2);
-      svg.appendChild(c);
-    });
-    cover.insertBefore(svg, cover.firstChild);
-  });
-})();
-
-// Flashcards de revisão rápida: virar, autoavaliar e reagendar (SM-2).
-(() => {
-  const feed = document.getElementById("feed-hoje");
-  if (!feed) return;
-  const csrf = feed.querySelector("[name=csrfmiddlewaretoken]");
-  // Envia o resultado ao SM-2 e mostra a confirmação de reagendamento.
-  // manterVerso: nas questões, mantém a explicação visível ao confirmar.
-  const reagendar = async (card, resposta, { manterVerso = false } = {}) => {
-    const verso = card.querySelector(".fc-verso");
-    const feito = card.querySelector(".fc-feito");
-    try {
-      const body = new URLSearchParams();
-      body.set("resposta", resposta);
-      const r = await fetch(card.dataset.url, {
-        method: "POST",
-        headers: { "X-CSRFToken": csrf.value, "X-Requested-With": "XMLHttpRequest" },
-        body,
-      });
-      const d = await r.json();
-      if (!d.ok) throw new Error();
-      if (verso && !manterVerso) verso.hidden = true;
-      feito.hidden = false;
-      feito.innerHTML = resposta === "lembrei"
-        ? "✓ Boa! Próxima revisão em <strong>" + d.proxima_em_dias + " dia" + (d.proxima_em_dias > 1 ? "s" : "") + "</strong>."
-        : "Anotado: este nível volta <strong>amanhã</strong> para reforçar.";
-      card.classList.add("respondido");
-      return true;
-    } catch (e) {
-      return false;
-    }
-  };
-  feed.querySelectorAll(".flashcard[data-url]").forEach((card) => {
-    const virar = card.querySelector(".fc-virar");
-    const verso = card.querySelector(".fc-verso");
-    if (virar) virar.addEventListener("click", () => {
-      verso.hidden = false;
-      virar.remove();
-      card.classList.add("virado");
-    });
-    // Questão objetiva: responder revela certo/errado + explicação e reagenda
-    // sozinho (acertou = lembrou bem; errou = precisa rever). Sem autoavaliação.
-    card.querySelectorAll(".fc-opt").forEach((opt) => opt.addEventListener("click", () => {
-      if (card.classList.contains("virado")) return;
-      card.classList.add("virado");
-      const certa = (card.dataset.gabarito || "").toUpperCase();
-      const acertou = opt.dataset.letra === certa;
-      card.querySelectorAll(".fc-opt").forEach((o) => {
-        o.disabled = true;
-        if (o.dataset.letra === certa) o.classList.add("certa");
-      });
-      if (!acertou) opt.classList.add("errada");
-      const res = card.querySelector(".fc-resultado");
-      if (res) res.innerHTML = acertou
-        ? "✓ <strong>Acertou!</strong>"
-        : "✗ Não foi dessa vez. A correta é a <strong>" + certa + "</strong>.";
-      verso.hidden = false;
-      reagendar(card, acertou ? "lembrei" : "rever", { manterVerso: true });
-    }));
-    // Card de recordação livre (sem certo/errado): autoavaliação manual.
-    card.querySelectorAll(".fc-btn").forEach((btn) => btn.addEventListener("click", async () => {
-      card.querySelectorAll(".fc-btn").forEach((b) => (b.disabled = true));
-      const ok = await reagendar(card, btn.dataset.resposta);
-      if (!ok) card.querySelectorAll(".fc-btn").forEach((b) => (b.disabled = false));
-    }));
-  });
-})();
-
-(() => {
-  const input = document.getElementById("trilha-search");
-  if (!input) return;
-  const empty = document.getElementById("trilha-search-empty");
-  const cards = Array.from(document.querySelectorAll(".trilha-card[data-search]"));
-  const folders = Array.from(document.querySelectorAll(".folder"));
-  const filtrar = () => {
-    const q = input.value.trim().toLowerCase();
-    let visiveis = 0;
-    cards.forEach((c) => {
-      const hit = !q || (c.dataset.search || "").includes(q);
-      c.hidden = !hit;
-      if (hit) visiveis++;
-    });
-    // Esconde pastas sem nenhum card visível; abre as que têm correspondência.
-    folders.forEach((f) => {
-      const algum = f.querySelector(".trilha-card:not([hidden])");
-      f.hidden = !algum;
-      if (q && algum) f.open = true;
-    });
-    if (empty) empty.hidden = visiveis !== 0;
-  };
-  input.addEventListener("input", filtrar);
-})();
-</script>
-{% endblock %}
+{% block scripts %}<script src="{% static 'js/painel.js' %}" defer></script>{% endblock %}

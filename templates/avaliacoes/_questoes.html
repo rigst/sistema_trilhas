@@ -1,0 +1,23 @@
+{% load md %}
+{# 22: o formulário das questões, um envio só. Sem JS, todas em sequência. #}
+<form class="qs um-por-vez" method="post" action="{% url 'avaliacoes:submeter' avaliacao.pk %}" data-questoes data-guardar="avaliacao-{{ avaliacao.pk }}">
+  {% csrf_token %}
+  {% for q in questoes %}
+    <fieldset class="questao{% if forloop.first %} atual{% endif %}">
+      <legend class="vh">Questão {{ forloop.counter }} de {{ questoes|length }}</legend>
+      <div class="enun markdown-body">{{ q.enunciado_md|md }}</div>
+      {% for alt in q.alternativas|slice:":4" %}
+        <div class="alt" data-descartavel>
+          <label><input type="radio" class="vh" name="alt_{{ q.pk }}" value="{{ alt.letra }}" required><i>{{ alt.letra }}</i><span class="markdown-body">{{ alt.texto|md_inline }}</span></label>
+          <button type="button" data-descartar aria-pressed="false" aria-label="Descartar a alternativa {{ alt.letra }}"><svg class="ic-svg m" aria-hidden="true"><use href="#i-x"/></svg><span class="d">Descartar</span></button>
+        </div>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <div class="ft">
+    <a class="btn2" href="{% url 'trilhas:nivel' nivel.pk %}" data-cancelar>Cancelar</a>
+    <button type="button" class="btn2 so-js" data-anterior hidden><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</button>
+    <button type="button" class="btn so-js r" data-proxima hidden>Próxima<span class="d">questão</span> <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
+    <button type="submit" class="btn r" data-enviar>Enviar respostas</button>
+  </div>
+</form>

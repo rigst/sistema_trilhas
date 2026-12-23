@@ -1,175 +1,70 @@
 {% extends "base.html" %}
+{% load static montanha %}
 {% block title %}{{ nivel.titulo }} · {{ trilha.titulo }}{% endblock %}
 {# O chat é da trilha inteira: toda página dela diz qual é. #}
 {% block body_attrs %} data-trilha="{{ trilha.pk }}"{% endblock %}
+{% block body_class %}t-nivel{% endblock %}
 
 {% block content %}
-<section class="page narrow">
-  <div class="page-head">
-    <a class="back-link" href="{% url 'trilhas:detalhe' trilha.pk %}">← {{ trilha.titulo }}</a>
-    <div class="badges">
-      <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
-      <span class="pill">Nível {{ nivel.ordem }}</span>
-      {% if nivel.status == 'aprovado' %}<span class="status-badge status-badge--concluida">✓ Concluído</span>{% endif %}
-    </div>
-    <h1 class="h1">{{ nivel.titulo }}</h1>
-    {% if nivel.resumo %}<p class="sub">{{ nivel.resumo }}</p>{% endif %}
+<section class="top esc">
+  {% cena_nivel nivel %}
+  <div class="ti">
+    <a class="back" href="{% url 'trilhas:detalhe' trilha.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ trilha.titulo }}</a>
+    <h1>{{ nivel.titulo }}</h1>
+    {% if nivel.status == 'aprovado' %}
+      <p>Título conquistado: {{ nivel.titulo_concedido }}.</p>
+    {% elif nivel.resumo %}
+      <p>{{ nivel.resumo }}</p>
+    {% endif %}
   </div>
+</section>
 
-  <!-- Progresso de leitura (sem card externo: os tópicos já são caixas) -->
-  <section class="nivel-topicos">
-    <div class="spread" style="align-items:center;margin-bottom:.4rem">
-      <h3 class="h3" style="margin:0">Tópicos do nível</h3>
-      <span class="muted" style="font-size:.85rem">{{ nivel.subtopicos_lidos }}/{{ nivel.total_subtopicos }} lidos</span>
-    </div>
-    <div class="progress-bar"><span style="width: {{ nivel.leitura_pct }}%"></span></div>
-
-    <ol class="topico-index">
+<section class="w two">
+  <div class="nx">
+    {% if nivel.status == 'aprovado' %}
+      <h2>Tópicos do nível</h2>
+    {% elif nivel.conteudo_lido %}
+      {# 09: tudo lido, a avaliação está aberta. #}
+      <h2>Avaliação</h2>
+      <p>Vale o título {{ nivel.titulo_concedido }}. Nota mínima {{ trilha.nota_minima_aprovacao|floatformat:"-1" }}.</p>
+      <form method="post" action="{% url 'avaliacoes:iniciar' nivel.pk %}">{% csrf_token %}
+        <button type="submit" class="btn">Fazer a avaliação <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
+      </form>
+    {% elif primeiro_nao_lido %}
+      <h2>{{ primeiro_nao_lido.titulo }}</h2>
+      {% if primeiro_nao_lido.descricao_curta %}<p>{{ primeiro_nao_lido.descricao_curta }}</p>{% endif %}
+      <a class="btn" href="{% url 'trilhas:topico' nivel.pk primeiro_nao_lido.ordem %}">{% if nivel.subtopicos_lidos %}Continuar leitura{% else %}Começar a estudar{% endif %} <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+    {% endif %}
+    <ol class="tl">
       {% for s in subtopicos %}
-        <li>
-          <a class="topico-item {% if s.lido %}done{% endif %}" href="{% url 'trilhas:topico' nivel.pk s.ordem %}">
-            <span class="ti-num">{% if s.lido %}✓{% else %}{{ s.ordem }}{% endif %}</span>
-            <span class="ti-main">
-              <span class="ti-title">{{ s.titulo }}</span>
-              {% if s.descricao_curta %}<span class="ti-desc">{{ s.descricao_curta }}</span>{% endif %}
-            </span>
-            <span class="ti-cta">{% if s.lido %}Reler{% else %}Ler{% endif %} →</span>
-          </a>
+        <li{% if s == primeiro_nao_lido and not s.lido %} class="now"{% endif %}>
+          <i>{% if s.lido %}<svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-feito"/></svg><span class="vh">Lido:</span>{% else %}{{ s.ordem }}{% endif %}</i>
+          <a href="{% url 'trilhas:topico' nivel.pk s.ordem %}">{{ s.titulo }}</a>
         </li>
       {% endfor %}
     </ol>
+  </div>
 
-    {% if primeiro_nao_lido %}
-      <a class="btn btn-primary btn-block" style="margin-top:1rem" href="{% url 'trilhas:topico' nivel.pk primeiro_nao_lido.ordem %}">
-        {% if nivel.subtopicos_lidos %}Continuar leitura{% else %}Começar a estudar{% endif %} →
-      </a>
-    {% endif %}
-  </section>
-
-  <!-- Vídeo narrado do nível inteiro (gerado sob demanda) -->
-  {% if video_enabled %}<section class="card pad topico-video" id="video-box"
-           data-poll="{% url 'trilhas:video_status' nivel.pk %}"
-           data-status="{% if video %}{{ video.status }}{% endif %}">
-    <h2 class="h3" style="margin:0 0 .5rem"><svg class="ic" aria-hidden="true"><use href="#ic-play"/></svg> Vídeo do nível</h2>
-    {% if video and video.status == 'pronto' %}
-      <video class="tv-player" controls preload="metadata" src="{{ video.arquivo }}"
-             style="width:100%;border-radius:12px;background:#000"></video>
-      <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.7rem">
-        <a class="btn btn-ghost" href="{{ video.arquivo }}" download>Baixar vídeo</a>
-        <form method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}" style="display:inline">
-          {% csrf_token %}<button class="btn btn-ghost" type="submit">Gerar de novo</button>
-        </form>
-        {% if video.desatualizado %}<span class="muted" style="font-size:.85rem">O conteúdo mudou desde este vídeo. Gere de novo para atualizar.</span>{% endif %}
+  <div>
+    <div class="st">
+      <span><b>Exercícios</b><span class="q">Opcional. 5 questões para aquecer antes da avaliação.</span></span>
+      {% if nivel.conteudo_lido %}
+        <a class="lk" href="{% url 'avaliacoes:exercicios' nivel.pk %}">{% if exercicios_concluidos %}Revisar{% else %}Praticar{% endif %}</a>
+      {% else %}
+        <span class="q">Leia todos os tópicos</span>
+      {% endif %}
+    </div>
+    {% if not nivel.conteudo_lido %}
+      <div class="st">
+        <span><b>Avaliação</b><span class="q">Vale o título {{ nivel.titulo_concedido }}</span></span>
+        <span class="q">{{ nivel.subtopicos_lidos }} de {{ nivel.total_subtopicos }} lidos</span>
       </div>
-    {% elif video and video.status == 'gerando' %}
-      <p class="muted" style="margin:.2rem 0 .8rem">Gerando o vídeo do nível — os tópicos sem conteúdo são escritos antes, para o vídeo sair completo. Leva vários minutos; você pode fechar a página e voltar depois.</p>
-      <div class="tv-prog">
-        <div class="tv-prog-top">
-          <span id="tv-etapa">{{ video.etapa|default:"Preparando…" }}</span>
-          <span id="tv-pct" class="tv-prog-pct">{{ video.progresso_pct }}%</span>
-        </div>
-        <div class="tv-prog-trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-             aria-valuenow="{{ video.progresso_pct }}" aria-label="Progresso da geração do vídeo">
-          <i id="tv-bar" style="width:{{ video.progresso_pct }}%"></i>
-        </div>
-        <div class="tv-prog-baixo muted">
-          <span id="tv-decorrido"></span>
-          <span id="tv-restante"></span>
-        </div>
-      </div>
-    {% elif video and video.status == 'erro' %}
-      <p class="muted" style="margin:.2rem 0 .6rem">Não foi possível gerar o vídeo: {{ video.erro }}</p>
-      <form method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}">
-        {% csrf_token %}<button class="btn btn-primary" type="submit">Tentar de novo</button>
-      </form>
-    {% elif video_pronto_para_gerar %}
-      <p class="muted" style="margin:.2rem 0 .6rem">Transforme o nível inteiro num vídeo narrado, com os slides, diagramas e explicação em voz de todos os tópicos.</p>
-      <form method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}">
-        {% csrf_token %}<button class="btn btn-primary" type="submit">Gerar vídeo do nível</button>
-      </form>
-    {% else %}
-      <p class="muted" style="margin:.2rem 0 0">Gere o conteúdo dos tópicos para poder montar o vídeo do nível.</p>
     {% endif %}
-  </section>{% endif %}
-
-  <!-- Etapas do nível -->
-  <div class="card pad etapas">
-    <h3 class="h3">Para conquistar o título</h3>
-    <ol class="etapa-list">
-      <li class="etapa {% if nivel.conteudo_lido %}done{% endif %}">
-        <span class="etapa-ic">{% if nivel.conteudo_lido %}✓{% else %}1{% endif %}</span>
-        <span class="etapa-txt"><strong>Ler todos os tópicos</strong><small>{{ nivel.subtopicos_lidos }}/{{ nivel.total_subtopicos }} concluídos</small></span>
-      </li>
-      <li class="etapa {% if exercicios_concluidos %}done{% elif nivel.conteudo_lido %}now{% endif %}">
-        <span class="etapa-ic">{% if exercicios_concluidos %}✓{% else %}2{% endif %}</span>
-        <span class="etapa-txt"><strong>Praticar os exercícios</strong><small>opcional · 5 questões para aquecer antes da avaliação</small></span>
-        {% if nivel.conteudo_lido %}
-          <a class="btn btn-ghost etapa-btn" href="{% url 'avaliacoes:exercicios' nivel.pk %}"><svg class="ic" aria-hidden="true"><use href="#ic-pencil"/></svg> {% if exercicios_concluidos %}Revisar{% else %}Praticar{% endif %}</a>
-        {% else %}
-          <span class="etapa-lock"><svg class="ic" aria-hidden="true"><use href="#ic-lock"/></svg> leia todos os tópicos</span>
-        {% endif %}
-      </li>
-      <li class="etapa {% if nivel.status == 'aprovado' %}done{% elif nivel.conteudo_lido %}now{% endif %}">
-        <span class="etapa-ic">{% if nivel.status == 'aprovado' %}✓{% else %}3{% endif %}</span>
-        <span class="etapa-txt"><strong>Fazer a avaliação</strong><small>vale o título {{ nivel.titulo_concedido }}</small></span>
-        {% if nivel.conteudo_lido %}
-          <form method="post" action="{% url 'avaliacoes:iniciar' nivel.pk %}" class="etapa-btn">{% csrf_token %}
-            <button type="submit" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#ic-sword"/></svg> {% if nivel.status == 'aprovado' %}Refazer{% else %}Avaliação{% endif %}</button>
-          </form>
-        {% else %}
-          <span class="etapa-lock"><svg class="ic" aria-hidden="true"><use href="#ic-lock"/></svg> leia todos os tópicos</span>
-        {% endif %}
-      </li>
-    </ol>
-    {% if nivel.status == 'aprovado' %}
-      <div class="aprovado-note" style="margin-top:1rem"><svg class="ic" aria-hidden="true"><use href="#ic-medal"/></svg> Título conquistado: <strong>{{ nivel.titulo_concedido }}</strong>.</div>
-    {% endif %}
+    {% if video_enabled %}{% include 'trilhas/_video_nivel.html' %}{% endif %}
   </div>
 </section>
 {% endblock %}
 
 {% block scripts %}
-{% if video and video.status == 'gerando' %}
-<script nonce="{{ request.csp_nonce }}">
-/* Progresso do vídeo: barra, etapa e estimativa; recarrega quando termina. */
-(() => {
-  const box = document.getElementById("video-box");
-  if (!box) return;
-  const url = box.dataset.poll;
-  const bar = document.getElementById("tv-bar"),
-        pct = document.getElementById("tv-pct"),
-        etapa = document.getElementById("tv-etapa"),
-        decorrido = document.getElementById("tv-decorrido"),
-        restante = document.getElementById("tv-restante");
-  const trilho = box.querySelector(".tv-prog-trilho");
-
-  /* Arredonda para uma unidade legível: ninguém precisa de "4 min e 37 s". */
-  const duracao = (s) => {
-    if (s < 60) return `${Math.max(1, Math.round(s))} s`;
-    const min = Math.round(s / 60);
-    return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
-  };
-
-  const tick = async () => {
-    try {
-      const r = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      const d = await r.json();
-      if (d.status !== "gerando") { location.reload(); return; }
-      if (typeof d.progresso_pct === "number") {
-        bar.style.width = d.progresso_pct + "%";
-        pct.textContent = d.progresso_pct + "%";
-        if (trilho) trilho.setAttribute("aria-valuenow", d.progresso_pct);
-      }
-      if (d.etapa) etapa.textContent = d.etapa;
-      decorrido.textContent = d.decorrido_seg ? `${duracao(d.decorrido_seg)} decorridos` : "";
-      restante.textContent = d.restante_seg === null || d.restante_seg === undefined
-        ? "calculando o tempo restante…"
-        : `~${duracao(d.restante_seg)} restantes`;
-    } catch (e) {}
-    setTimeout(tick, 5000);
-  };
-  tick();
-})();
-</script>
-{% endif %}
+{% if video and video.status == 'gerando' %}<script src="{% static 'js/video.js' %}" defer></script>{% endif %}
 {% endblock %}

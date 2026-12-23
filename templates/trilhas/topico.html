@@ -1,159 +1,88 @@
 {% extends "base.html" %}
-{% load static md ilustracoes_tags %}
+{% load static md ilustracoes_tags montanha %}
 {% block title %}{{ subtopico.titulo }} · {{ nivel.titulo }}{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{% static 'css/ilustracoes.css' %}">{% endblock %}
-{% block body_class %}is-reader{% endblock %}
+{% block theme_color %}{% if subtopico.status == 'erro' %}#111110{% else %}#0c2530{% endif %}{% endblock %}
+{% block body_class %}{% if subtopico.status == 'erro' %}t-bl{% else %}t-topico solo{% endif %}{% endblock %}
 {# O chat lê estes dados para saber sobre o que a dúvida é. #}
 {% block body_attrs %} data-trilha="{{ nivel.trilha.pk }}" data-subtopico="{{ subtopico.pk }}" data-subtopico-titulo="{{ subtopico.titulo }}"{% endblock %}
+{% block menu %}{% if subtopico.status == 'erro' %}{{ block.super }}{% endif %}{% endblock %}
+{% block faixas %}{% if subtopico.status == 'erro' %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-{% if subtopico.status == 'pendente' or subtopico.status == 'gerando' or subtopico.status == 'erro' %}
-<section class="page narrow">
-  <div class="topico-progress">
-    <a class="back-link" href="{% url 'trilhas:nivel' nivel.pk %}" style="margin:0"><svg class="ic" aria-hidden="true"><use href="#ic-list"/></svg> {{ nivel.titulo }}</a>
-    <span class="tp-label">Tópico {{ passo }} de {{ total }}</span>
-  </div>
-  <div class="page-head" style="margin-top:1.4rem">
-    <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
-    <h1 class="h1" style="margin-top:.5rem">{{ subtopico.titulo }}</h1>
-    {% if subtopico.descricao_curta %}<p class="sub">{{ subtopico.descricao_curta }}</p>{% endif %}
-  </div>
+{% if subtopico.status == 'erro' %}
+  {# Erro do tópico: o desenho da 29, com o texto do app. #}
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Não foi possível gerar este tópico</h1>
+      <p>{{ subtopico.erro }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'trilhas:topico' nivel.pk subtopico.ordem %}">Tentar novamente</a></div>
+    </div>
+  </section>
 
-  {% if subtopico.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Não foi possível gerar este tópico</h2>
-    <p class="sub" style="margin:.4rem auto 1.3rem">{{ subtopico.erro }}</p>
-    <a class="btn btn-primary" href="{% url 'trilhas:topico' nivel.pk subtopico.ordem %}">Tentar novamente</a>
+{% elif subtopico.status == 'pendente' or subtopico.status == 'gerando' %}
+  {# 15: sendo escrito. #}
+  <div class="esc topo">
+    <div class="bar">
+      <a class="back" href="{% url 'trilhas:nivel' nivel.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ nivel.titulo }}</a>
+      <span class="q r">Tópico {{ passo }} de {{ total }}</span>
+    </div>
   </div>
-  {% else %}
-  <div class="card pad">
-    <div class="gen-h"><span class="orb"></span> Escrevendo este tópico…</div>
-    <div class="pbar"><i></i></div>
-    <div style="margin-top:1.1rem"><div class="sk" style="width:92%"></div><div class="sk" style="width:100%"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:85%"></div></div>
-    <p class="muted" style="font-size:.85rem;margin-top:1rem">Leva alguns segundos. O próximo tópico já começa a ser preparado enquanto você lê.</p>
-  </div>
-  {% endif %}
-</section>
+  <section class="qs" aria-live="polite">
+    <h1 class="fim">{{ subtopico.titulo }}</h1>
+    <p class="src">Escrevendo este tópico. Leva alguns segundos, e o próximo tópico já começa a ser preparado enquanto você lê.</p>
+    <div class="sk sk-92"></div><div class="sk"></div><div class="sk sk-70"></div><div class="sk sk-86 sk-par"></div><div class="sk sk-58"></div>
+  </section>
 
 {% else %}
-<section class="page narrow reader mode-cards" id="topico-root">
-  <!-- Cabeçalho de documento (visível no modo Artigo) -->
-  <div class="reader-doc-head">
-    <a class="back-link" href="{% url 'trilhas:nivel' nivel.pk %}">← {{ nivel.titulo }}</a>
-    <div class="badges" style="margin-top:.6rem">
-      <span class="faixa faixa--{{ nivel.faixa }}">{{ nivel.get_faixa_display }}</span>
-      <span class="pill">Tópico {{ passo }} de {{ total }}</span>
-    </div>
-    {% if subtopico|pode_gerar_ilustracoes %}{% include "ilustracoes/_botao_gerar.html" %}{% endif %}
-  </div>
-
-  <!-- Leitor imersivo (tela cheia no modo Cards) -->
-  <div class="story-shell">
-    <div class="story-frame">
-      <header class="story-topbar">
-        <div class="story-topbar-row">
-          <a class="story-close" href="{% url 'trilhas:nivel' nivel.pk %}" aria-label="Sair da leitura">✕</a>
-          <div class="story-id">
-            <span class="story-id-kicker">{{ nivel.get_faixa_display }} · {{ passo }}/{{ total }}</span>
-            <span class="story-id-title">{{ subtopico.titulo }}</span>
-          </div>
-          <div class="mode-toggle" role="group" aria-label="Modo de leitura">
-            <button type="button" data-mode="cards">Cards</button>
-            <button type="button" data-mode="artigo">Artigo</button>
-          </div>
-        </div>
-        <div class="story-topbar-row story-topbar-progress">
-          <div class="story-bars" aria-label="Progresso da leitura"></div>
-          <span class="story-count" aria-live="polite"></span>
-        </div>
-      </header>
-
-      <div class="story-stage">
-        <article class="markdown-body" id="md-source" data-ilustracoes-estado="{% url 'ilustracoes:estado' subtopico.pk %}">{{ conteudo_html }}</article>
-        <button class="story-tap story-tap--l" type="button" tabindex="-1" aria-hidden="true"></button>
-        <button class="story-tap story-tap--r" type="button" tabindex="-1" aria-hidden="true"></button>
+  <div class="leitor mode-cards" id="topico-root"
+       data-sub="{{ subtopico.pk }}" data-salvos="{{ salvos_indices|join:',' }}"
+       data-salvar-url="{% url 'trilhas:salvo_toggle' %}">
+    {% csrf_token %}
+    <div class="esc topo">
+      <div class="bar">
+        <a class="back" href="{% url 'trilhas:nivel' nivel.pk %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>{{ nivel.titulo }}</a>
+        <span class="q d tit">Tópico {{ passo }}, {{ subtopico.titulo }}</span>
+        <span class="r"></span>
+        <fieldset class="seg mode-toggle" aria-label="Modo de leitura">
+          <button type="button" data-mode="cards">Cards</button>
+          <button type="button" data-mode="artigo">Artigo</button>
+        </fieldset>
+        <button type="button" class="ic d" data-abre-aparencia aria-controls="aparencia" aria-label="Tamanho do texto e tema">Aa</button>
+        <button type="button" class="ic so-cards" id="autoplay-btn" data-abre-painel="autoplay-panel" aria-controls="autoplay-panel" aria-label="Passagem automática"><svg class="ic-svg" aria-hidden="true"><use href="#ic-play"/></svg></button>
+        <button type="button" class="ic so-cards sc-save" aria-pressed="false" aria-label="Salvar card"><svg class="ic-svg" width="20" height="20" aria-hidden="true"><use href="#i-salvar"/></svg><span class="d">Salvar</span></button>
+        {% if chat_habilitado %}<button type="button" class="ic" data-chat-abrir aria-controls="chat-painel"><span class="d">Tirar dúvida</span><span class="m">Dúvida</span></button>{% endif %}
       </div>
-
-      <div class="story-foot">
-        <button class="story-nav-btn story-prev" type="button" aria-label="Card anterior">
-          <svg class="ic" aria-hidden="true"><use href="#ic-chev-l"/></svg>
-        </button>
-        <button class="story-nav-btn story-next" type="button" aria-label="Próximo card">
-          <svg class="ic" aria-hidden="true"><use href="#ic-chev-r"/></svg>
-        </button>
-      </div>
+      <div class="pg story-bars so-cards" aria-hidden="true"></div>
     </div>
-  </div>
 
-  <!-- Card final (montado pelo leitor em modo cards) -->
-  <template id="story-final">
-    <div class="sc-fim">
-      {% if pergunta_retrieval %}
-      <div class="q-block retrieval-wrap" id="retrieval-{{ pergunta_retrieval.pk }}" style="text-align:left;width:100%;border-bottom:none;padding:0 0 1rem">
-        <p class="muted" style="font-size:.8rem;margin:0 0 .6rem">🧠 Questão de verificação</p>
-        <div class="q-enun markdown-body">{{ pergunta_retrieval.enunciado_md|md }}</div>
-        <div class="opts" style="margin-top:.8rem">
-          {% for alt in pergunta_retrieval.alternativas %}
-          <label class="opt{% if pergunta_retrieval.respondida %} {% if alt.letra == pergunta_retrieval.gabarito %}correct{% elif alt.letra == pergunta_retrieval.alternativa_escolhida %}wrong{% endif %}{% endif %}">
-            <input type="radio" name="retrieval_{{ pergunta_retrieval.pk }}" value="{{ alt.letra }}" {% if alt.letra == pergunta_retrieval.alternativa_escolhida %}checked{% endif %} {% if pergunta_retrieval.respondida %}disabled{% endif %} data-letra="{{ alt.letra }}">
-            <div class="opt-texto markdown-body"><strong>{{ alt.letra }})</strong> {{ alt.texto|md_inline }}</div>
-          </label>
-          {% endfor %}
-        </div>
-        <div class="fb markdown-body{% if pergunta_retrieval.respondida %} show {% if pergunta_retrieval.acertou %}ok{% else %}no{% endif %}{% endif %}" aria-live="polite">
-          {% if pergunta_retrieval.respondida %}{{ pergunta_retrieval.explicacao_md|md }}{% endif %}
-        </div>
-        <div class="retrieval-nav{% if not pergunta_retrieval.respondida %} hidden{% endif %}">
+    <header class="art-topo so-artigo">
+      <h1>{{ subtopico.titulo }}</h1>
+      {% if subtopico|pode_gerar_ilustracoes %}{% include "ilustracoes/_botao_gerar.html" %}{% endif %}
+    </header>
+
+    <div class="story-stage">
+      <article class="markdown-body" id="md-source" data-ilustracoes-estado="{% url 'ilustracoes:estado' subtopico.pk %}">{{ conteudo_html }}</article>
+    </div>
+
+    {% include 'trilhas/_topico_fim.html' %}
+
+    <div class="ctl so-cards">
+      <button type="button" class="btn2 story-prev"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</button>
+      <span class="q story-count" aria-live="polite"></span>
+      <button type="button" class="btn story-next">Próximo <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
+    </div>
+    <nav class="ft art-ft so-artigo" aria-label="Tópicos">
+      {% if anterior %}<a class="btn2" href="{% url 'trilhas:topico' nivel.pk anterior.ordem %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Anterior</a>{% else %}<span></span>{% endif %}
+      {% if proximo %}
+        <a class="btn" href="{% url 'trilhas:topico' nivel.pk proximo.ordem %}">Próximo tópico <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+      {% else %}
+        <a class="btn" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Concluir e praticar <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
       {% endif %}
-          <span class="fim-badge" aria-hidden="true">✓</span>
-          <h2 class="h2" style="margin:0">Tópico concluído</h2>
-          {% if ganhou_xp %}<p class="fim-xp">+{{ xp_topico }} XP</p>{% endif %}
-          <p class="muted" style="margin:.15rem 0 0;font-size:.9rem">{{ subtopico.titulo }} · tópico {{ passo }} de {{ total }}</p>
-          {% if proximo %}
-            <a class="btn btn-primary" href="{% url 'trilhas:topico' nivel.pk proximo.ordem %}">Próximo: {{ proximo.titulo }} →</a>
-          {% else %}
-            <a class="btn btn-primary" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Concluir e praticar <svg class="ic" aria-hidden="true"><use href="#ic-sword"/></svg></a>
-          {% endif %}
-          <a class="btn btn-ghost" href="{% url 'trilhas:nivel' nivel.pk %}">Ver todos os tópicos</a>
-          {% if subtopico|pode_gerar_ilustracoes %}{% include "ilustracoes/_botao_gerar.html" %}{% endif %}
-      {% if pergunta_retrieval %}
-        </div>
-      </div>
-      {% endif %}
-    </div>
-  </template>
-
-  <!-- Retrieval practice (modo Artigo) -->
-  {% if pergunta_retrieval %}
-  <div class="retrieval-wrap" id="retrieval-artigo-{{ pergunta_retrieval.pk }}" style="margin:1.5rem 0">
-    <p class="muted" style="font-size:.8rem;margin:0 0 .7rem">🧠 Questão de verificação</p>
-    <div class="q-enun markdown-body">{{ pergunta_retrieval.enunciado_md|md }}</div>
-    <div class="opts" style="margin-top:.8rem">
-      {% for alt in pergunta_retrieval.alternativas %}
-      <label class="opt{% if pergunta_retrieval.respondida %} {% if alt.letra == pergunta_retrieval.gabarito %}correct{% elif alt.letra == pergunta_retrieval.alternativa_escolhida %}wrong{% endif %}{% endif %}">
-        <input type="radio" name="retrieval_artigo_{{ pergunta_retrieval.pk }}" value="{{ alt.letra }}" {% if alt.letra == pergunta_retrieval.alternativa_escolhida %}checked{% endif %} {% if pergunta_retrieval.respondida %}disabled{% endif %} data-letra="{{ alt.letra }}">
-        <div class="opt-texto markdown-body"><strong>{{ alt.letra }})</strong> {{ alt.texto|md_inline }}</div>
-      </label>
-      {% endfor %}
-    </div>
-    <div class="fb markdown-body{% if pergunta_retrieval.respondida %} show {% if pergunta_retrieval.acertou %}ok{% else %}no{% endif %}{% endif %}" aria-live="polite">
-      {% if pergunta_retrieval.respondida %}{{ pergunta_retrieval.explicacao_md|md }}{% endif %}
-    </div>
+    </nav>
   </div>
-  {% endif %}
-
-  <!-- Navegação de documento (modo Artigo) -->
-  <nav class="topico-nav">
-    {% if anterior %}
-      <a class="btn btn-ghost" href="{% url 'trilhas:topico' nivel.pk anterior.ordem %}">← Anterior</a>
-    {% else %}<span></span>{% endif %}
-    {% if proximo %}
-      <a class="btn btn-primary" href="{% url 'trilhas:topico' nivel.pk proximo.ordem %}">Próximo tópico →</a>
-    {% else %}
-      <a class="btn btn-primary" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Concluir e praticar <svg class="ic" aria-hidden="true"><use href="#ic-sword"/></svg></a>
-    {% endif %}
-  </nav>
-</section>
+  {% include 'trilhas/_passagem.html' %}
 {% endif %}
 {% endblock %}
 
@@ -162,202 +91,9 @@
   {% url 'trilhas:topico_status' subtopico.pk as poll_url %}
   {% include 'partials/poll.html' with poll_url=poll_url poll_status=subtopico.status %}
 {% elif subtopico.status == 'pronto' %}
-<script src="{% static 'js/deck.js' %}"></script>
-<script src="{% static 'js/ilustracoes.js' %}" defer></script>
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  const root = document.getElementById("topico-root");
-  const src = document.getElementById("md-source");
-  if (!root || !src) return;
-
-  /* ---- 1. Fatiar o conteúdo em cards -----------------------------------
-     Se o texto veio com separadores `---` (conteúdo novo), cada seção é um
-     card. Caso contrário, fatiamos por título/caixa de destaque/tamanho. */
-  const nodes = Array.from(src.children);
-  const byHr = nodes.filter((n) => n.tagName === "HR").length >= 2;
-  const BUDGET = 700; // ~caracteres por card no modo heurístico
-  const groups = [];
-  let cur = null, section = "";
-  const start = (kicker) => { cur = { kicker: kicker || "", els: [], w: 0, closed: false }; groups.push(cur); };
-  const weight = (el) => {
-    const len = (el.textContent || "").length;
-    if (el.matches("pre,.codehilite,table")) return Math.max(len, 380);
-    if (el.querySelector && el.querySelector("img")) return Math.max(len, 320);
-    return len;
-  };
-
-  nodes.forEach((el) => {
-    if (el.tagName === "HR") { el.remove(); cur = null; return; }
-    const isHead = /^H[23]$/.test(el.tagName);
-    if (isHead) section = el.textContent.trim();
-    if (byHr) {
-      if (!cur) start(isHead ? "" : section);
-      cur.els.push(el);
-      return;
-    }
-    if (isHead) { start(""); cur.els.push(el); cur.w = 90; return; }
-    // Caixas de destaque e diagramas ganham um card próprio (um post = uma ideia).
-    const isAdm = el.classList.contains("admonition") || el.classList.contains("mermaid");
-    const w = weight(el);
-    const lastEl = cur && cur.els[cur.els.length - 1];
-    const lastIsHead = !!lastEl && /^H[23]$/.test(lastEl.tagName);
-    if (isAdm && !(cur && lastIsHead && cur.els.length === 1)) start(section);
-    else if (!cur || cur.closed || (cur.w + w > BUDGET && !lastIsHead)) start(section);
-    cur.els.push(el);
-    cur.w += w;
-    if (isAdm) cur.closed = true;
-  });
-  // Junta um resto muito curto ao card anterior (evita card "migalha").
-  const last = groups[groups.length - 1];
-  if (!byHr && groups.length > 1 && last && last.w < 150 && !last.closed) {
-    const prev = groups[groups.length - 2];
-    if (!prev.closed) { prev.els.push(...last.els); groups.pop(); }
-  }
-
-  /* ---- 2. Montar os cards (com botão de salvar) ------------------------- */
-  const salvos = new Set({{ salvos_indices|default:"[]" }});
-  const csrf = document.querySelector("input[name=csrfmiddlewaretoken]");
-  const SUB_PK = {{ subtopico.pk }};
-  const TOGGLE_URL = "{% url 'trilhas:salvo_toggle' %}";
-
-  groups.filter((g) => g.els.length).forEach((g, i) => {
-    const card = document.createElement("section");
-    card.className = "story-card";
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "sc-save" + (salvos.has(i) ? " on" : "");
-    save.setAttribute("aria-label", salvos.has(i) ? "Remover dos salvos" : "Salvar card");
-    save.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#ic-bookmark"/></svg>';
-    const inner = document.createElement("div");
-    // O conteúdo já foi renderizado como Markdown; manter a classe no novo
-    // contêiner preserva as regras de largura e dos cards de destaque.
-    inner.className = "sc-in markdown-body";
-    if (g.kicker) {
-      const k = document.createElement("div");
-      k.className = "sc-kicker";
-      k.textContent = g.kicker;
-      inner.appendChild(k);
-    }
-    g.els.forEach((el) => inner.appendChild(el));
-    save.addEventListener("click", async () => {
-      if (!csrf) return;
-      save.disabled = true;
-      try {
-        const body = new URLSearchParams();
-        body.set("subtopico", SUB_PK);
-        body.set("indice", i);
-        if (!save.classList.contains("on")) body.set("html", inner.innerHTML);
-        const r = await fetch(TOGGLE_URL, {
-          method: "POST",
-          headers: { "X-CSRFToken": csrf.value, "X-Requested-With": "XMLHttpRequest" },
-          body,
-        });
-        const d = await r.json();
-        save.classList.toggle("on", !!d.salvo);
-        save.setAttribute("aria-label", d.salvo ? "Remover dos salvos" : "Salvar card");
-      } catch (e) {}
-      save.disabled = false;
-    });
-    card.appendChild(save);
-    card.appendChild(inner);
-    src.appendChild(card);
-  });
-
-  // Card final de conclusão (a partir do <template>).
-  const tpl = document.getElementById("story-final");
-  if (tpl) {
-    const fim = document.createElement("section");
-    fim.className = "story-card story-card--fim";
-    const inner = document.createElement("div");
-    inner.className = "sc-in markdown-body";
-    inner.appendChild(tpl.content.cloneNode(true));
-    fim.appendChild(inner);
-    src.appendChild(fim);
-
-    // Scripts dentro de <template> não executam ao clonar — inicializa retrieval aqui.
-    {% if pergunta_retrieval and not pergunta_retrieval.respondida %}
-    (function() {
-      const wrap = inner.querySelector("#retrieval-{{ pergunta_retrieval.pk }}");
-      if (!wrap) return;
-      const inputs = wrap.querySelectorAll("input[type=radio]");
-      const labels = wrap.querySelectorAll("label.opt");
-      const feedback = wrap.querySelector(".fb");
-      const nav = wrap.querySelector(".retrieval-nav");
-      const CSRF = document.querySelector("[name=csrfmiddlewaretoken]");
-      const VERIFY_URL = "{% url 'avaliacoes:retrieval_verificar' pergunta_retrieval.pk %}";
-      inputs.forEach(inp => {
-        inp.addEventListener("change", async () => {
-          inputs.forEach(i => i.disabled = true);
-          const body = new URLSearchParams({ alternativa: inp.dataset.letra });
-          try {
-            const r = await fetch(VERIFY_URL, {
-              method: "POST",
-              headers: { "X-CSRFToken": CSRF ? CSRF.value : "", "X-Requested-With": "XMLHttpRequest" },
-              body,
-            });
-            const d = await r.json();
-            labels.forEach(l => {
-              const v = l.querySelector("input").dataset.letra;
-              if (v === d.gabarito) l.classList.add("correct");
-              else if (v === inp.dataset.letra && !d.correto) l.classList.add("wrong");
-            });
-            feedback.innerHTML = d.feedback_html;
-            feedback.className = "fb markdown-body show " + (d.correto ? "ok" : "no");
-            if (nav) nav.classList.remove("hidden");
-          } catch(e) {
-            if (nav) nav.classList.remove("hidden");
-          }
-        });
-      });
-    })();
-    {% endif %}
-  }
-
-  /* ---- 3. Navegação (deck compartilhado) --------------------------------- */
-  window.TrilhasDeck(root, {
-    posKey: "story-pos-{{ subtopico.pk }}",
-    modeKey: "trilhas-leitura",
-    autoKey: "trilhas-autoplay",
-    // Diagramas só medem certo quando visíveis: renderiza ao abrir o card.
-    onShow: (i, card) => {
-      if (window.__mermaidRefresh) window.__mermaidRefresh(card);
-    },
-  });
-})();
-
-{% if pergunta_retrieval and not pergunta_retrieval.respondida %}
-// Retrieval — modo Artigo
-(function() {
-  const wrap = document.getElementById("retrieval-artigo-{{ pergunta_retrieval.pk }}");
-  if (!wrap) return;
-  const inputs = wrap.querySelectorAll("input[type=radio]");
-  const labels = wrap.querySelectorAll("label.opt");
-  const feedback = wrap.querySelector(".fb");
-  const CSRF = document.querySelector("[name=csrfmiddlewaretoken]");
-  const VERIFY_URL = "{% url 'avaliacoes:retrieval_verificar' pergunta_retrieval.pk %}";
-  inputs.forEach(inp => {
-    inp.addEventListener("change", async () => {
-      inputs.forEach(i => i.disabled = true);
-      const body = new URLSearchParams({ alternativa: inp.dataset.letra });
-      try {
-        const r = await fetch(VERIFY_URL, {
-          method: "POST",
-          headers: { "X-CSRFToken": CSRF ? CSRF.value : "", "X-Requested-With": "XMLHttpRequest" },
-          body,
-        });
-        const d = await r.json();
-        labels.forEach(l => {
-          const v = l.querySelector("input").dataset.letra;
-          if (v === d.gabarito) l.classList.add("correct");
-          else if (v === inp.dataset.letra && !d.correto) l.classList.add("wrong");
-        });
-        feedback.innerHTML = d.feedback_html;
-        feedback.className = "fb markdown-body show " + (d.correto ? "ok" : "no");
-      } catch(e) {}
-    });
-  });
-})();
-{% endif %}
-</script>
+  <script src="{% static 'js/deck.js' %}" defer></script>
+  <script src="{% static 'js/retrieval.js' %}" defer></script>
+  <script src="{% static 'js/topico.js' %}" defer></script>
+  <script src="{% static 'js/ilustracoes.js' %}" defer></script>
 {% endif %}
 {% endblock %}

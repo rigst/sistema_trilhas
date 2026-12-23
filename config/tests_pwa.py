@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.contrib.staticfiles.views import serve
@@ -76,13 +77,16 @@ class BaseTemplateTests(TestCase):
         self.assertIn("manifest.webmanifest", html)
         self.assertIn("apple-touch-icon-180.png", html)
         self.assertIn(f'name="theme-color" content="{_manifest()["theme_color"]}"', html)
-        self.assertIn('navigator.serviceWorker.register("/sw.js")', html)
+        # O registro do SW vive em base.js (sem script inline, por causa da CSP).
+        self.assertIn("js/base.js", html)
+        base_js = (settings.BASE_DIR / "static" / "js" / "base.js").read_text(encoding="utf-8")
+        self.assertIn('navigator.serviceWorker.register("/sw.js")', base_js)
 
     def test_banner_de_instalacao_nasce_oculto(self):
         self.client.force_login(self.user)
         html = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn('id="pwa-banner"', html)
-        self.assertRegex(html, r'<aside class="pwa-banner"[^>]*\bhidden\b')
+        self.assertRegex(html, r'<section class="bn" id="pwa-banner"[^>]*\bhidden\b')
         self.assertIn("js/pwa-instalar.js", html)
         self.assertIn("#ic-compartilhar-ios", html)
 

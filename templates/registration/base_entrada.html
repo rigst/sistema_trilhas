@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load montanha %}
+{% comment %}
+Entrada e conta (39 a 47): a montanha ao amanhecer à esquerda, o formulário à
+direita. No celular a cena vira uma faixa no topo.
+{% endcomment %}
+{% block body_class %}t-entrada solo{% endblock %}
+{% block theme_color %}#0c2530{% endblock %}
+{% block menu %}{% endblock %}
+{% block faixas %}{% endblock %}
+{% block mensagens %}{% endblock %}
+
+{% block content %}
+<section class="vs">
+  {% cena_vazia "entrada" "alba" %}
+  <a class="app" href="{% url 'dashboard' %}"><svg class="ic-svg" width="30" height="30" aria-hidden="true"><use href="#i-logo"/></svg>Trilhas</a>
+  <h2>Diga o que quer aprender e a IA monta um plano completo.</h2>
+</section>
+<section class="pn">
+  {% include 'partials/mensagens.html' %}
+  <h1>{% block h1 %}{% endblock %}</h1>
+  <p>{% block lead %}{% endblock %}</p>
+  {% block painel %}{% endblock %}
+  <div class="as">
+    <a href="https://stolben.com/" target="_blank" rel="noopener"><svg class="ic-svg" width="18" height="18" aria-hidden="true"><use href="#i-marca"/></svg>um app stolben</a>
+    <a href="{% url 'creditos' %}">Créditos</a>
+  </div>
+</section>
+{% endblock %}

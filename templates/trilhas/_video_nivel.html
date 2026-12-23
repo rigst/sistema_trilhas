@@ -1,0 +1,35 @@
+{# Vídeo narrado do nível: pronto (10), sendo gerado (11), com erro, ou para gerar. #}
+{% if video and video.status == 'pronto' %}
+  <h2 class="h2-video">Vídeo do nível</h2>
+  <div class="vd">
+    <video controls preload="metadata" src="{{ video.arquivo }}"></video>
+    <div class="ln">
+      <a class="lk" href="{{ video.arquivo }}" download>Baixar vídeo</a>
+      <form class="inline" method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}">{% csrf_token %}<button class="lk" type="submit">Gerar de novo</button></form>
+    </div>
+    {% if video.desatualizado %}<p class="q">O conteúdo mudou desde este vídeo. Gere de novo para atualizar.</p>{% endif %}
+  </div>
+{% elif video and video.status == 'gerando' %}
+  <h2 class="h2-video">Vídeo do nível</h2>
+  <div class="pr" id="video-box" aria-live="polite" data-poll="{% url 'trilhas:video_status' nivel.pk %}">
+    <div><b id="tv-etapa">{{ video.etapa|default:"Preparando" }}</b><span id="tv-pct">{{ video.progresso_pct }}%</span></div>
+    <progress id="tv-bar" max="100" value="{{ video.progresso_pct }}" aria-label="Progresso do vídeo"></progress>
+    <div class="q"><span id="tv-decorrido"></span><span id="tv-restante"></span></div>
+    <p>Gerando o vídeo do nível. Os tópicos sem conteúdo são escritos antes, para o vídeo sair completo. Leva vários minutos: você pode fechar a página e voltar depois.</p>
+  </div>
+{% elif video and video.status == 'erro' %}
+  <h2 class="h2-video">Vídeo do nível</h2>
+  <div class="pr" role="alert">
+    <p class="er-video">Não foi possível gerar o vídeo: {{ video.erro }}</p>
+    <form method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}">{% csrf_token %}<button class="btn" type="submit">Tentar de novo</button></form>
+  </div>
+{% elif video_pronto_para_gerar %}
+  <div class="st">
+    <span><b>Vídeo do nível</b><span class="q">Transforme o nível inteiro num vídeo narrado, com os slides, diagramas e explicação em voz de todos os tópicos.</span></span>
+    <form method="post" action="{% url 'trilhas:video_gerar' nivel.pk %}">{% csrf_token %}<button class="lk" type="submit">Gerar vídeo do nível</button></form>
+  </div>
+{% else %}
+  <div class="st">
+    <span><b>Vídeo do nível</b><span class="q">Gere o conteúdo dos tópicos para poder montar o vídeo do nível.</span></span>
+  </div>
+{% endif %}

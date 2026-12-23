@@ -40,6 +40,8 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     # Página estática de fallback offline (pré-cacheada pelo service worker).
     path("offline/", TemplateView.as_view(template_name="offline.html"), name="offline"),
+    # Créditos do relevo das cenas (Terrain Tiles) e das fontes (OFL).
+    path("creditos/", TemplateView.as_view(template_name="creditos.html"), name="creditos"),
     # Páginas legais (LGPD): acessíveis sem login. O texto vem do banco (app
     # `legal`), versionado — os nomes de rota seguem os mesmos de antes.
     path("privacidade/", legal_views.privacidade, name="privacidade"),

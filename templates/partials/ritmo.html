@@ -1,0 +1,25 @@
+{# Seu ritmo e Seus títulos (parte de baixo do painel). Os números vêm do Profile. #}
+<section class="w rt">
+  <div>
+    <h2>Seu ritmo</h2>
+    <div class="sem">
+      {% for dia in dias_semana %}<span class="{% if dia.ativo %}on{% endif %}{% if dia.hoje %} hj{% endif %}">{% if dia.hoje %}hoje{% else %}{{ dia.nome|lower }}{% endif %}</span>{% endfor %}
+    </div>
+    <p>Faltam {{ xp_falta_nivel }} XP para o nível {{ nivel_xp|add:1 }} de jogador e {{ xp_para_proximo_diamante }} XP para o próximo diamante.</p>
+    <details>
+      <summary>Como ganhar XP e diamantes</summary>
+      <dl>
+        {% for nome, valor in xp_tabela %}<dt>{{ nome }}</dt><dd>{{ valor }} XP</dd>{% endfor %}
+        <dt>A cada {{ diamante_xp_regra }} XP ou {{ diamante_niveis_regra }} níveis de jogador</dt><dd>1 diamante</dd>
+      </dl>
+    </details>
+  </div>
+  {% if titulos %}
+  <div>
+    <h2 class="h2-lista">Seus títulos</h2>
+    {% for t in titulos %}
+      <a class="tt" href="{% url 'trilhas:detalhe' t.trilha.pk %}"><b>{{ t.nome }}</b><span>{{ t.tier_label }}</span><span>{{ t.trilha.titulo }}, {{ t.estrelas }} de {{ t.total }} níveis</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

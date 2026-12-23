@@ -1,0 +1,30 @@
+{# Os níveis da trilha (04): feito, agora ou falta. #}
+<ol class="nv-lista">
+{% for nivel in trilha.niveis.all %}
+  {% if nivel.status == 'aprovado' %}
+    <li class="feito">
+      <span class="n"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-feito"/></svg><span class="vh">Nível {{ nivel.ordem }}, vencido</span></span>
+      <b>{{ nivel.titulo }}</b>
+      <span class="q">{{ nivel.get_faixa_display }}</span>
+      <span class="q nt">Título: {{ nivel.titulo_concedido }}</span>
+      <a class="lk" href="{% url 'trilhas:nivel' nivel.pk %}">Rever</a>
+    </li>
+  {% elif nivel.status == 'bloqueado' %}
+    <li class="falta">
+      <span class="n">{{ nivel.ordem }}</span>
+      <b>{{ nivel.titulo }}</b>
+      <span class="q">{{ nivel.get_faixa_display }}</span>
+      <span class="q nt">{% if nivel.titulo_concedido %}Vale o título {{ nivel.titulo_concedido }}{% endif %}</span>
+      <span class="q">Bloqueado</span>
+    </li>
+  {% else %}
+    <li class="agora">
+      <span class="n">{{ nivel.ordem }}</span>
+      <b>{{ nivel.titulo }}</b>
+      <span class="q">{{ nivel.get_faixa_display }}</span>
+      <span class="q nt">{{ nivel.subtopicos_lidos }} de {{ nivel.total_subtopicos }} tópicos lidos</span>
+      <a class="lk" href="{% url 'trilhas:nivel' nivel.pk %}">Abrir o nível</a>
+    </li>
+  {% endif %}
+{% endfor %}
+</ol>

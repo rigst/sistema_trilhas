@@ -231,9 +231,10 @@ _TAGS_PERMITIDAS = {
 }
 _ATTRS_PERMITIDOS = {
     "*": {"class", "title"},
-    # data-src preserva a fonte do diagrama Mermaid em cards salvos; o SVG
-    # renderizado e o data-processed são descartados e o cliente re-renderiza.
-    "div": {"data-src", "data-ilustracao"},
+    # data-fonte (antes data-src) preserva a fonte do diagrama Mermaid em cards
+    # salvos; o SVG renderizado e o data-processed são descartados e o cliente
+    # re-renderiza.
+    "div": {"data-fonte", "data-src", "data-ilustracao"},
     # data-ilustracao liga o lugar reservado/figura ao estado no polling do
     # leitor (ilustracoes/views.py); é só um prefixo de hash, nunca URL.
     "figure": {"data-ilustracao"},

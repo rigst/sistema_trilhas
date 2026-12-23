@@ -1,84 +1,73 @@
 {% extends "base.html" %}
-{% load static md %}
+{% load static md montanha %}
 {% block title %}Revisão · Trilhas de Estudo{% endblock %}
+{% block body_class %}{% if revisao.status == 'pronta' %}t-questao solo{% else %}t-bl{% endif %}{% endblock %}
+{% block theme_color %}{% if revisao.status == 'pronta' %}#0c2530{% else %}#111110{% endif %}{% endblock %}
+{% block menu %}{% if revisao.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
+{% block faixas %}{% if revisao.status != 'pronta' %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page narrow" id="rev-page">
-  <div class="page-head">
-    <a class="back-link" href="{% url 'dashboard' %}">← Minhas trilhas</a>
-    <div class="badges"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg> Revisão espaçada</span></div>
-    <h1 class="h1">Revisão dos níveis concluídos</h1>
-    <p class="sub">Perguntas misturando o que você já dominou em diferentes trilhas. Toque na alternativa para responder (no teclado, setas para escolher e <kbd>Enter</kbd> para confirmar) — a resposta vale na hora e é definitiva: o objetivo é reforçar a memória.</p>
-  </div>
-
 {% if revisao.status == 'gerando' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">Montando sua revisão…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">A IA está selecionando os níveis já concluídos e criando as perguntas.</p>
-    <div class="pbar"><i></i></div>
-  </div>
+  <section class="bl esc" aria-live="polite">
+    {% cena_espera 0.42 %}
+    <div class="in">
+      <h1>Montando sua revisão</h1>
+      <p>A IA está selecionando os níveis já concluídos e criando as perguntas.</p>
+    </div>
+  </section>
 
 {% elif revisao.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Não foi possível montar a revisão</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">{{ revisao.erro }}</p>
-    <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-primary">Tentar novamente</button>
-    </form>
-  </div>
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Não foi possível montar a revisão</h1>
+      <p>{{ revisao.erro }}</p>
+      <form class="acoes" method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}<button type="submit" class="btn">Tentar novamente</button></form>
+    </div>
+  </section>
 
 {% else %}
-  {% csrf_token %}
-  <div style="margin-bottom:1.2rem">
-    <div class="spread" style="align-items:center">
-      <span class="muted" style="font-size:.9rem">Respondidas <strong id="rev-count" style="color:var(--teal)">{{ revisao.respondidos }}</strong>/{{ revisao.total }}</span>
-      <span id="rev-hint" class="muted" style="font-size:.85rem">{% if revisao.concluida %}Revisão concluída ✓ · {{ revisao.acertos }}/{{ revisao.total }} acertos{% else %}responda no seu ritmo{% endif %}</span>
+  {# 25: revisão espaçada. Tocar na alternativa já é responder, e a resposta é definitiva. #}
+  <div class="esc topo">
+    <div class="bar">
+      <a class="back" href="{% url 'dashboard' %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Minhas trilhas</a>
+      <span class="q r" id="rev-hint">{% if revisao.concluida %}Revisão concluída, {{ revisao.acertos }} de {{ revisao.total }} acertos{% else %}<span id="rev-count">{{ revisao.respondidos }}</span> de {{ revisao.total }} respondidas{% endif %}</span>
     </div>
-    <div class="progress-bar" style="margin-top:.5rem"><span id="rev-progress" style="width: {% widthratio revisao.respondidos revisao.total 100 %}%"></span></div>
+    <nav class="nq so-js" aria-label="Questões">
+      {% for item in itens %}<button type="button" data-ir="{{ forloop.counter0 }}" class="{% if item.q.respondido_em %}{% if item.q.nota == 10 %}ok{% else %}no{% endif %}{% endif %}" aria-label="Questão {{ forloop.counter }}">{{ forloop.counter }}</button>{% endfor %}
+    </nav>
   </div>
-
-  <div class="stack" data-sem-descarte>
-    {% for item in itens %}
-      {% with q=item.q %}
-      <div class="q-block exercise" data-id="{{ q.pk }}" data-answered="{% if q.respondido_em %}1{% else %}0{% endif %}" data-url="{% url 'avaliacoes:revisao_verificar' q.pk %}">
-        {% if q.origem %}<p class="q-ref">{{ q.origem }}</p>{% endif %}
-        <div class="q-enun q-enun--num">
-          <span class="n">{{ q.ordem }}.</span>
-          <div class="q-enun-body markdown-body">{{ item.enunciado_html }}</div>
+  <section class="qs um-por-vez" id="rev-page" data-questoes data-sem-descarte>
+    {% csrf_token %}
+    <p class="dica-descarte">Perguntas misturando o que você já dominou em diferentes trilhas. Toque na alternativa para responder: a resposta vale na hora e é definitiva.</p>
+    {% for item in itens %}{% with q=item.q %}
+      <div class="questao exercise{% if forloop.first %} atual{% endif %}" data-url="{% url 'avaliacoes:revisao_verificar' q.pk %}" data-answered="{% if q.respondido_em %}1{% else %}0{% endif %}">
+        {% if q.origem %}<p class="src">{{ q.origem }}</p>{% endif %}
+        <div class="enun markdown-body">{{ item.enunciado_html }}</div>
+        {% for alt in q.alternativas|slice:":4" %}
+          <div class="alt{% if q.respondido_em %}{% if alt.letra == q.gabarito %} ok{% elif q.alternativa_escolhida == alt.letra %} er{% endif %}{% endif %}" data-letra="{{ alt.letra }}">
+            <label><input type="radio" class="vh" name="rev_{{ q.pk }}" value="{{ alt.letra }}"{% if q.alternativa_escolhida == alt.letra %} checked{% endif %}{% if q.respondido_em %} disabled{% endif %}><i>{{ alt.letra }}</i><span class="markdown-body">{{ alt.texto|md_inline }}</span></label>
+            {% if q.respondido_em %}{% if alt.letra == q.gabarito %}<b>Você acertou</b>{% elif q.alternativa_escolhida == alt.letra %}<b>Sua escolha</b>{% endif %}{% endif %}
+          </div>
+        {% endfor %}
+        <div class="why" aria-live="polite">
+          {% if q.respondido_em %}<h2>{% if q.nota == 10 %}Correto{% else %}Não foi dessa vez{% endif %}</h2><div class="markdown-body">{{ item.explicacao_html }}</div>{% endif %}
         </div>
-
-        <div class="opts">
-          {% for alt in q.alternativas|slice:":4" %}
-            <label class="opt {% if q.respondido_em %}{% if alt.letra == q.gabarito %}correct{% elif q.alternativa_escolhida == alt.letra %}wrong{% endif %}{% endif %}">
-              <input type="radio" name="rev_{{ q.pk }}" value="{{ alt.letra }}" {% if q.alternativa_escolhida == alt.letra %}checked{% endif %} {% if q.respondido_em %}disabled{% endif %}>
-              <div class="opt-texto markdown-body"><strong>{{ alt.letra }})</strong> {{ alt.texto|md_inline }}</div>
-            </label>
-          {% endfor %}
+        <div class="ft">
+          <a class="btn2" href="{% url 'dashboard' %}">Parar por hoje</a>
+          <button type="button" class="btn r so-js" data-proxima{% if not q.respondido_em %} hidden{% endif %}>Próxima <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
         </div>
-
-        <div class="ex-actions">
-          {% if q.respondido_em %}
-            <span class="muted" style="font-size:.85rem">✓ Respondido</span>
-          {% else %}
-            <span class="muted js-status" style="font-size:.85rem">Toque na alternativa (ou Enter) para responder</span>
-          {% endif %}
-        </div>
-        <div class="fb js-fb markdown-body {% if q.respondido_em %}show {% if q.nota == 10 %}ok{% else %}no{% endif %}{% endif %}">{{ item.explicacao_html }}</div>
       </div>
-      {% endwith %}
-    {% endfor %}
-  </div>
-
-  <div class="form-actions" style="justify-content:center;margin-top:2rem">
-    <a class="btn btn-ghost" href="{% url 'dashboard' %}">Voltar às trilhas</a>
-    <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}
-      <input type="hidden" name="nova" value="1">
-      <button type="submit" class="btn btn-primary">Nova revisão <svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg></button>
-    </form>
-  </div>
+    {% endwith %}{% endfor %}
+    <div class="ft fim-pratica">
+      <a class="btn2" href="{% url 'dashboard' %}">Voltar às trilhas</a>
+      <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}
+        <input type="hidden" name="nova" value="1">
+        <button type="submit" class="btn">Nova revisão</button>
+      </form>
+    </div>
+  </section>
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}
@@ -86,94 +75,7 @@
   {% url 'avaliacoes:revisao_status' revisao.pk as poll_url %}
   {% include 'partials/poll.html' with poll_url=poll_url poll_status='gerando' %}
 {% elif revisao.status == 'pronta' %}
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  const showXpToast = (xp) => {
-    if (!xp) return;
-    const el = document.createElement('div');
-    el.className = 'xp-toast'; el.textContent = `+${xp} XP`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
-  };
-  const page = document.getElementById('rev-page');
-  const csrf = page.querySelector('[name=csrfmiddlewaretoken]').value;
-  const total = {{ revisao.total }};
-  const countEl = document.getElementById('rev-count');
-  const progEl = document.getElementById('rev-progress');
-  const hintEl = document.getElementById('rev-hint');
-
-  const lockCard = (card) => {
-    card.querySelectorAll('input').forEach(el => el.disabled = true);
-    const actions = card.querySelector('.ex-actions');
-    if (actions) actions.innerHTML = '<span class="muted" style="font-size:.85rem">✓ Respondido</span>';
-  };
-  const refresh = (concluida) => {
-    const done = document.querySelectorAll('.exercise[data-answered="1"]').length;
-    countEl.textContent = done;
-    progEl.style.width = (total ? Math.round(done/total*100) : 0) + '%';
-    if (concluida) hintEl.textContent = 'Revisão concluída ✓';
-  };
-
-  /* A escolha da alternativa JÁ é a resposta: não há botão de confirmar nem
-     descarte por duplo-clique (ver [data-sem-descarte] no base.html). */
-  document.querySelectorAll('.exercise').forEach(card => {
-    if (card.dataset.answered === '1') return;
-    const fb = card.querySelector('.js-fb');
-    const status = card.querySelector('.js-status');
-    let enviando = false;
-
-    const responder = async (escolha) => {
-      if (enviando || card.dataset.answered === '1') return;
-      enviando = true;
-      if (status) status.innerHTML = '<span class="spin-sm"></span> Verificando';
-      const body = new URLSearchParams(); body.set('alternativa', escolha);
-      try {
-        const r = await fetch(card.dataset.url, {
-          method: 'POST',
-          headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' },
-          body,
-        });
-        const d = await r.json();
-        card.dataset.answered = '1';
-        lockCard(card);
-        card.querySelectorAll('.opt').forEach(o => {
-          const v = o.querySelector('input').value;
-          if (v === d.gabarito) o.classList.add('correct');
-          if (escolha === v && !d.correto) o.classList.add('wrong');
-        });
-        fb.className = 'fb js-fb markdown-body show ' + (d.correto ? 'ok' : 'no');
-        fb.innerHTML = (d.correto ? '✔ <strong>Correto!</strong> ' : '✘ <strong>Não foi dessa vez.</strong> ') + (d.feedback_html || '');
-        showXpToast(d.xp_ganho);
-        refresh(d.concluida);
-      } catch(e) {
-        // Falhou: destrava para o aluno poder tentar de novo.
-        enviando = false;
-        card.querySelectorAll('input[type=radio]').forEach(el => { el.checked = false; });
-        if (status) status.textContent = 'Toque na alternativa (ou Enter) para responder';
-        fb.className = 'fb js-fb markdown-body show no';
-        fb.textContent = 'Falha ao enviar. Toque de novo na alternativa.';
-      }
-    };
-
-    card.querySelectorAll('input[type=radio]').forEach(input => {
-      /* Mouse e toque respondem no clique. No teclado, as setas só percorrem
-         as alternativas — a resposta sai no Enter, para ninguém commitar sem
-         querer só de navegar. `detail === 0` é o clique sintético que o
-         navegador dispara ao mover a seleção pelo teclado. */
-      input.addEventListener('click', (e) => {
-        if (e.detail === 0) return;
-        responder(input.value);
-      });
-      input.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        e.preventDefault();
-        const escolhido = card.querySelector('input[type=radio]:checked') || input;
-        escolhido.checked = true;
-        responder(escolhido.value);
-      });
-    });
-  });
-})();
-</script>
+  <script src="{% static 'js/questoes.js' %}" defer></script>
+  <script src="{% static 'js/pratica.js' %}" defer></script>
 {% endif %}
 {% endblock %}
