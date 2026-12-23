@@ -1,13 +1,16 @@
 /* Layout dos slides do vídeo do subtópico (renderizados por Chromium a 1280×720).
    Reaproveita os estilos de conteúdo do app (.markdown-body, .codehilite,
-   .admonition, .mermaid via app.css) e apenas ajusta o enquadramento para vídeo:
-   canvas 16:9, tipografia maior e legível à distância, sem cromo do site. */
+   .admonition, .mermaid via leitor.css, temas via trilhas.css) e apenas ajusta
+   o enquadramento para vídeo: canvas 16:9, tipografia maior e legível à
+   distância, sem cromo do site. */
 
 html, body {
   margin: 0;
   padding: 0;
   background: var(--bg);
 }
+
+body { display: block; }
 
 .vslide {
   box-sizing: border-box;
@@ -17,11 +20,8 @@ html, body {
   flex-direction: column;
   justify-content: center;
   padding: 64px 96px;
-  background:
-    radial-gradient(1200px 700px at 15% -10%, rgba(45, 212, 191, .10), transparent 60%),
-    radial-gradient(1000px 700px at 110% 120%, rgba(139, 124, 246, .12), transparent 60%),
-    var(--bg);
-  color: var(--text);
+  background: var(--bg);
+  color: var(--tx);
 }
 
 .vslide-in {
@@ -52,19 +52,18 @@ html, body {
   font-size: 128px;
   line-height: 1;
   margin-bottom: 24px;
-  filter: drop-shadow(0 8px 30px rgba(45, 212, 191, .35));
 }
 .vslide--cover .cover-kicker {
-  font-family: var(--sans);
+  font-family: 'Mona Sans', system-ui, sans-serif;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--way);
   font-weight: 600;
   font-size: 1.05rem;
   margin-bottom: 18px;
 }
 .vslide--cover .cover-titulo {
-  font-family: var(--disp);
+  font-family: 'National Park', system-ui, sans-serif;
   font-weight: 800;
   font-size: 3.4rem;
   line-height: 1.08;
@@ -73,8 +72,8 @@ html, body {
   max-width: 980px;
 }
 .vslide--cover .cover-sub {
-  font-family: var(--sans);
-  color: var(--muted);
+  font-family: 'Mona Sans', system-ui, sans-serif;
+  color: var(--tx2);
   font-size: 1.4rem;
   margin-top: 22px;
   max-width: 860px;
@@ -82,16 +81,16 @@ html, body {
 .vslide--cover .cover-marca {
   position: absolute;
   bottom: 44px;
-  font-family: var(--disp);
+  font-family: 'National Park', system-ui, sans-serif;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--tx2);
   letter-spacing: .02em;
   font-size: 1.1rem;
 }
 .vslide--cover .cover-cred {
   position: absolute;
   bottom: 20px;
-  font-family: var(--sans);
-  color: var(--dim);
+  font-family: 'Mona Sans', system-ui, sans-serif;
+  color: var(--tx3);
   font-size: .82rem;
 }

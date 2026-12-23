@@ -1,0 +1,47 @@
+{% comment %}
+Menu lateral (01). No celular vira a barra do topo, com "Dúvida" e "Menu", e a
+gaveta de tela cheia (38) quando aberto. O HUD mostra os números do Profile.
+{% endcomment %}
+<header class="menu" id="menu">
+  <div class="menu-topo">
+    <a class="app" href="{% url 'dashboard' %}"><svg class="ic-svg" width="30" height="30" aria-hidden="true"><use href="#i-logo"/></svg>Trilhas</a>
+    {% if user.is_authenticated and chat_habilitado %}
+      <button class="topo-acao duvida-topo" type="button" data-chat-abrir aria-controls="chat-painel">Dúvida</button>
+    {% endif %}
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu-corpo" data-menu>Menu</button>
+  </div>
+  <div class="menu-corpo" id="menu-corpo">
+    {% if user.is_authenticated %}
+      <nav aria-label="Principal">
+        <a href="{% url 'dashboard' %}"{% if menu_ativo == 'trilhas' %} class="on" aria-current="page"{% endif %}>Minhas trilhas</a>
+        <a href="{% url 'trilhas:mentor' %}"{% if menu_ativo == 'mentor' %} class="on" aria-current="page"{% endif %}>Mentor</a>
+        <a href="{% url 'trilhas:sugestoes' %}"{% if menu_ativo == 'sugestoes' %} class="on" aria-current="page"{% endif %}>Sugestões</a>
+        <a href="{% url 'trilhas:salvos' %}"{% if menu_ativo == 'salvos' %} class="on" aria-current="page"{% endif %}>Salvos</a>
+        {% if chat_habilitado %}
+          <button type="button" id="chat-abrir" aria-expanded="false" aria-controls="chat-painel" data-chat-abrir>Tirar dúvida</button>
+        {% endif %}
+      </nav>
+      <div class="hud" id="nav-hud">
+        <div><span>Nível de jogador</span><b>{{ nivel_xp }}</b></div>
+        <div><span>Sequência</span><b>{{ streak_dias|default:0 }} dia{{ streak_dias|default:0|pluralize }}</b></div>
+        <div><span>Diamantes</span><b>{{ diamantes }}</b></div>
+      </div>
+    {% endif %}
+    <div class="lg">
+      <button type="button" data-abre-aparencia aria-controls="aparencia">Aparência</button>
+      <a href="{% url 'termos' %}">Termos</a>
+      <a href="{% url 'privacidade' %}">Privacidade</a>
+      {% if user.is_authenticated %}<a href="{% url 'legal:meus_aceites' %}">Meus aceites</a>{% endif %}
+      <a href="{% url 'creditos' %}">Créditos</a>
+    </div>
+    <a class="sig" href="https://stolben.com/" target="_blank" rel="noopener"><svg class="ic-svg" width="18" height="18" aria-hidden="true"><use href="#i-marca"/></svg>um app stolben</a>
+    <div class="me">
+      {% if user.is_authenticated %}
+        <span>{% if profile.is_visitor %}visitante{% else %}{{ user.get_short_name|default:user.username }}{% endif %}</span>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit">Sair</button></form>
+      {% else %}
+        <span></span><a href="{% url 'login' %}">Entrar</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

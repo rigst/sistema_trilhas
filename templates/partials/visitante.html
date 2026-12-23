@@ -1,0 +1,7 @@
+{# Faixa da conta de visitante. As horas vêm de VISITOR_EXPIRY_HOURS; o "Criar conta" só com SIGNUP_ENABLED. #}
+{% if profile.is_visitor %}
+<div class="guest">
+  <span>Conta de visitante. Some depois de {{ visitante_horas }} horas sem uso.</span>
+  {% if signup_enabled %}<a href="{% url 'accounts:cadastro' %}">Criar conta</a>{% endif %}
+</div>
+{% endif %}

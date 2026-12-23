@@ -1,0 +1,14 @@
+{% comment %}
+Avisos (37): faixa no topo do conteúdo, verde para informação e cor de erro
+para erro, sempre com texto. O X dispensa (static/js/base.js).
+{% endcomment %}
+{% if messages %}
+<div class="mss" data-avisos>
+  {% for message in messages %}
+    <p class="ms{% if message.level_tag == 'error' %} er{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+      <span>{{ message }}</span>
+      <button type="button" aria-label="Dispensar aviso" data-dispensar><svg class="ic-svg" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </p>
+  {% endfor %}
+</div>
+{% endif %}

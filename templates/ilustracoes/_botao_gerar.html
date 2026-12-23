@@ -1,7 +1,5 @@
 {# Botão "Gerar ilustrações" do leitor: só aparece no subtópico pronto, de trilha prática ou mista, que ainda não tem nenhuma ilustração. #}
 <form class="ilustracao-gerar" method="post" action="{% url 'ilustracoes:gerar' subtopico.pk %}">
   {% csrf_token %}
-  <button type="submit" class="btn btn-ghost ilustracao-gerar__botao">
-    <svg class="ic" aria-hidden="true"><use href="#ic-spark"/></svg> Gerar ilustrações
-  </button>
+  <button type="submit" class="btn2 ilustracao-gerar__botao">Gerar ilustrações</button>
 </form>

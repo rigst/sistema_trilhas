@@ -18,7 +18,10 @@ from .mdrender import render_md
 _BASE = settings.BASE_DIR
 _FONTS_CSS = _BASE / "static" / "fonts" / "fonts.css"
 _PYGMENTS_CSS = _BASE / "static" / "css" / "pygments.css"
-_APP_CSS = _BASE / "static" / "css" / "app.css"
+# Tokens e temas (trilhas.css) e o conteúdo em Markdown (leitor.css): o slide
+# mostra o texto como o leitor mostra.
+_TOKENS_CSS = _BASE / "static" / "css" / "trilhas.css"
+_CONTEUDO_CSS = _BASE / "static" / "css" / "leitor.css"
 _SLIDE_CSS = _BASE / "static" / "css" / "video_slide.css"
 _MERMAID_JS = _BASE / "static" / "js" / "mermaid.min.js"
 
@@ -36,7 +39,7 @@ async () => {
   if (!nodes.length || !window.mermaid) return;
   window.mermaid.initialize({
     startOnLoad: false, theme: 'dark',
-    fontFamily: 'Inter, system-ui, sans-serif',
+    fontFamily: "'Mona Sans', system-ui, sans-serif",
     themeVariables: { fontSize: '15px' },
     flowchart: { useMaxWidth: true }, sequence: { useMaxWidth: true },
     timeline: { useMaxWidth: true }, mindmap: { useMaxWidth: true },
@@ -57,7 +60,8 @@ def _documento(corpo_html: str, classe: str = "") -> str:
     return (
         '<!doctype html><html lang="pt-br" data-theme="escuro"><head>'
         '<meta charset="utf-8">'
-        f"{_link(_FONTS_CSS)}{_link(_PYGMENTS_CSS)}{_link(_APP_CSS)}{_link(_SLIDE_CSS)}"
+        f"{_link(_FONTS_CSS)}{_link(_TOKENS_CSS)}{_link(_PYGMENTS_CSS)}"
+        f"{_link(_CONTEUDO_CSS)}{_link(_SLIDE_CSS)}"
         '</head><body class="is-reader">'
         f'<div class="vslide {classe}">{corpo_html}</div>'
         "</body></html>"

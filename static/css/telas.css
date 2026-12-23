@@ -1,0 +1,318 @@
+/* Telas com o menu lateral. Cada grupo tem uma classe no <body> (t-painel,
+   t-trilha, ...), como no kit; o que se repete entre grupos está em trilhas.css.
+   Leitura, questões, chat e painéis flutuantes: leitor.css. */
+
+/* ==== painel (01, 03) ==================================================== */
+.hero{position:relative;height:480px}
+.say{position:relative;z-index:1;width:520px;height:100%;padding:48px 32px 48px 48px;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:20px}
+.say p{max-width:19em}
+.view{position:absolute;inset:0;overflow:hidden}
+.view .cena{position:absolute;inset:0;aspect-ratio:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;padding-top:36px;padding-bottom:48px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;min-height:48px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:4px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.tr b{font-weight:500;display:block}
+.tr .q{font-size:16px}
+.off{border-top:1px solid var(--line);padding-top:16px;color:var(--tx2);font-size:16px}
+.bs{margin:0 0 16px}
+.dz{border-top:1px solid var(--line)}
+.dz summary{min-height:52px;display:flex;align-items:center;cursor:pointer;color:var(--tx2);font-size:16px}
+.ask p{margin-bottom:16px}
+.ask .src{font-size:16px;color:var(--tx2);margin-bottom:8px}
+.ask .markdown-body{font-size:18px}
+.op{display:flex;gap:16px;align-items:center;width:100%;min-height:48px;padding:8px 16px;border:1px solid var(--bd);border-radius:4px;background:var(--paper);margin-top:8px;line-height:1.35}
+.op i{font:700 18px 'National Park',system-ui,sans-serif}
+.op.certa{border:2px solid var(--way);background:var(--sel)}
+.op.errada{border:2px solid var(--no);background:var(--nobg)}
+.op:disabled{opacity:1;cursor:default}
+.vr{margin-top:16px;padding:16px 0;border-top:1px solid var(--line)}
+.vr .acoes{display:flex;gap:12px;flex-wrap:wrap}
+.fc-topicos{margin:0 0 16px;padding-left:20px}
+.fc-feito{margin-top:12px;color:var(--tx2)}
+.fc-proxima{margin-top:12px}
+.qz,.ct{border-top:1px solid var(--line);padding-top:24px;margin-top:20px}
+.qz h2{margin-bottom:8px}
+.ct p{margin-bottom:8px}
+.ct b{font-weight:500}
+progress{width:100%;height:4px;appearance:none;border:0;background:var(--trk);display:block;margin-bottom:8px}
+progress::-webkit-progress-bar{background:var(--trk)}
+progress::-webkit-progress-value{background:var(--way)}
+progress::-moz-progress-bar{background:var(--way)}
+.rt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;padding-bottom:64px}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0}
+.sem span{font-size:16px;color:var(--tx2);border-top:4px solid var(--trk);padding-top:8px}
+.sem .on{border-color:var(--way);color:var(--tx)}
+.sem .hj{font-weight:600}
+.rt summary{min-height:48px;display:flex;align-items:center;font-size:16px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rt dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:0;font-size:16px;color:var(--tx2)}
+.rt dd{margin:0;text-align:right}
+.h2-lista{margin-bottom:12px}
+.tt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;padding:16px 0;border-top:1px solid var(--line)}
+.tt b{font:600 22px/1.3 'National Park',system-ui,sans-serif}
+.tt span{font-size:16px;color:var(--tx2)}
+.tt span:last-child{grid-column:1/3}
+
+/* ==== montanha apagada ou trabalhando: vazio, espera, erro (02, 21, 28, 29, 54, 56) */
+.t-bl main{display:flex;flex-direction:column}
+.bl{position:relative;flex:1;overflow:hidden;min-height:620px}
+.bl>.cena{position:absolute;inset:0;aspect-ratio:auto}
+.bl .in{position:relative;padding:96px 48px 48px;max-width:640px}
+.bl .in>p{margin:16px 0 24px;max-width:26em}
+.bl .in .acoes{display:flex;gap:12px;flex-wrap:wrap}
+.et{list-style:none;margin:0;padding:0;max-width:360px}
+.et li{display:flex;gap:12px;align-items:center;min-height:48px;color:#b9c4bd}
+.et svg{color:#ffd678}
+.et .ag{color:#fff;font-weight:500}
+.et i{width:16px;height:4px;background:#ffd678;flex:none}
+.et .es i{background:#5b7680}
+
+/* ==== nova trilha (26) =================================================== */
+.nv{background:var(--bg)}
+.nv .in{max-width:none;margin-right:320px;padding:40px 48px}
+.nv .in>p{max-width:32em;margin:16px 0 24px}
+.nv textarea{min-height:200px;padding:20px 24px;font-size:22px}
+.nv label{font-weight:500;margin-bottom:8px}
+.hint{font-size:16px;color:var(--tx2);margin:12px 0 0}
+.nv .ft{margin-top:28px}
+.lado{position:absolute;right:0;top:0;bottom:0;width:320px;background:#0c2530}
+.lado .cena{position:absolute;inset:0;aspect-ratio:auto}
+.sem-diamante{background:var(--nobg);color:var(--no);padding:12px 16px;border-radius:4px;margin:0 0 24px;max-width:36em}
+
+/* ==== perguntas, sugestões nova (27, 33) ================================= */
+.fm{max-width:808px;padding-bottom:56px}
+.f{padding:24px 0;border-top:1px solid var(--line)}
+.f>b,.f>label{display:block;font-weight:500;font-size:20px;line-height:1.4;margin-bottom:12px}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rd label{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 16px;border:1px solid var(--bd);border-radius:4px;background:var(--paper);line-height:1.35;cursor:pointer}
+.rd label:has(:checked){border:2px solid var(--way);background:var(--sel)}
+.fm .ft{padding-top:24px;border-top:1px solid var(--line)}
+.fm:has(+.fm){padding-bottom:12px}
+.fm>.lk,.fm form .lk{margin-top:12px}
+.tema{color:var(--tx2);margin-top:12px;max-width:36em}
+.ck{display:flex;gap:16px;align-items:center;min-height:72px;border-top:1px solid var(--line);font-weight:500;cursor:pointer}
+.ck small{display:block;font-size:16px;font-weight:400;color:var(--tx2)}
+.cat{font-size:16px;color:var(--tx2);padding-top:24px;margin-bottom:4px}
+
+/* ==== trilha (04 a 07) =================================================== */
+.sheet{position:relative;border-bottom:1px solid var(--line)}
+.sheet .ti{position:absolute;left:48px;top:32px;max-width:560px}
+.sheet .ti p{margin:16px 0 24px;max-width:23em}
+.sheet .ti .btn{margin-right:12px}
+.low{padding-top:32px;padding-bottom:56px}
+.low .hd{gap:24px;margin-bottom:16px}
+.nv-lista{list-style:none;margin:0;padding:0}
+.nv-lista li{display:grid;grid-template-columns:32px 250px 130px minmax(0,1fr) auto;gap:20px;align-items:center;min-height:64px;border-top:1px solid var(--line)}
+.nv-lista b{font-weight:500}
+.n{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;border:2px solid var(--tx);font:700 18px/1 'National Park',system-ui,sans-serif}
+.feito .n{background:var(--app);border-color:var(--app);color:#fff}
+.agora .n{border-color:var(--way);color:var(--way)}
+.falta .n{border-color:var(--bd2);color:var(--tx3)}
+.objetivos{margin:24px 0 0;padding-left:20px;color:var(--tx2)}
+.low>.more{margin-top:24px}
+.more form{display:contents}
+
+/* ==== nível (08 a 11) ==================================================== */
+.top{position:relative}
+.top .ti{position:absolute;left:48px;top:24px;width:440px}
+.top .ti p{margin-top:12px}
+.t-nivel .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nx h2{margin-bottom:8px}
+.nx p{margin-bottom:24px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:12px 0;min-height:72px;border-top:1px solid var(--line)}
+.st:last-child{border-bottom:1px solid var(--line)}
+.st b{font-weight:500;display:block}
+.st span{line-height:1.4}
+.st .q{font-size:16px}
+.st .lk,.vd .lk{font-size:16px}
+.tl{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
+.tl li{display:flex;gap:16px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
+.tl i{font:700 18px 'National Park',system-ui,sans-serif;width:20px;color:var(--way);flex:none}
+.tl .now{font-weight:600;color:var(--way)}
+.tl a{min-height:48px;display:flex;align-items:center;flex:1}
+.vd{margin:16px 0 8px}
+.vd video{display:block;width:100%;aspect-ratio:16/9;background:#0c2530;border-radius:4px}
+.vd .ln{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.vd .q{font-size:16px}
+.pr{padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pr p{font-size:16px;color:var(--tx2);line-height:1.5}
+.pr div{display:flex;justify-content:space-between;gap:16px;font-size:16px}
+.pr progress{margin:12px 0}
+.pr .er-video{color:var(--no)}
+.h2-video{margin-bottom:16px}
+
+/* ==== resultado (23, 24) ================================================= */
+.t-resultado .sheet{overflow:hidden}
+.t-resultado .sheet .ti{top:40px;width:560px;max-width:none}
+.t-resultado .ti h1{font-size:72px;font-weight:500;line-height:1}
+.t-resultado .quase h1{font-size:56px}
+.t-resultado .ti p{margin:20px 0 24px;max-width:19em}
+.t-resultado .ti .sup{margin:0 0 12px;color:#ffd678}
+.low>h2{margin-bottom:16px}
+.ac{display:flex;gap:12px;margin-bottom:36px;flex-wrap:wrap}
+.er{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);gap:8px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.er:last-of-type{border-bottom:1px solid var(--line)}
+.er>i{font:700 20px/1.45 'National Park',system-ui,sans-serif}
+.er small{font-size:16px;color:var(--tx2);display:block}
+.er .markdown-body+small,.er p+small{margin-top:12px}
+.er .sc{font-weight:500}
+.er .q{margin-top:8px}
+.correcao{margin-top:24px}
+.correcao>summary{list-style:none}
+.correcao>summary::-webkit-details-marker{display:none}
+.correcao[open]>summary{margin-bottom:16px}
+
+/* ==== mentor (30) ======================================================== */
+.fala{font-size:18px;max-width:38em;color:var(--tx);margin-top:20px}
+.ps{padding-bottom:56px}
+.p{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:28px 0;border-top:1px solid var(--line)}
+.p:last-child{border-bottom:1px solid var(--line)}
+.p>span{font:600 22px/1.3 'National Park',system-ui,sans-serif;color:var(--way);align-self:start;padding-top:4px}
+.p h2{margin-bottom:4px}
+.p p{color:var(--tx2);max-width:36em}
+.p small{font-size:16px;color:var(--tx2)}
+
+/* ==== sugestões (32) ===================================================== */
+.g{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:28px 0;border-top:1px solid var(--line);margin:0 48px}
+.g:last-of-type{border-bottom:1px solid var(--line);margin-bottom:56px}
+.g>h2{color:var(--way)}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:center;padding:0 0 28px}
+.s+.s{border-top:1px solid var(--line);padding-top:28px}
+.s:last-child{padding-bottom:0}
+.s h2{margin-bottom:4px}
+.s .tp{margin-top:8px;font-size:16px;color:var(--tx2)}
+.meta{font-size:16px;color:var(--tx2);margin-top:8px}
+
+/* ==== salvos (34) ======================================================== */
+.gp{padding-bottom:40px}
+.gp>h2{padding-bottom:16px}
+.cd{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:8px 40px;padding:24px 0;border-top:1px solid var(--line)}
+.cd small{font-size:16px;color:var(--tx2);line-height:1.45}
+.cd small b{display:block;color:var(--tx);font-weight:500}
+.cd .markdown-body{max-width:38em;min-width:0}
+.cd>div:last-child{display:flex;flex-direction:column;align-items:end}
+.cd .lk{font-size:16px}
+
+/* ==== entrada e conta (39 a 47) ========================================== */
+.t-entrada{background:#0c2530}
+.t-entrada main{display:grid;grid-template-columns:minmax(0,1fr) 520px;min-height:100vh}
+.vs{position:relative;overflow:hidden;min-width:0;color:#f3efe4}
+.vs .cena{position:absolute;inset:0;aspect-ratio:auto}
+.vs .app{position:absolute;left:40px;top:40px;padding:0;z-index:1}
+.vs h2{position:absolute;left:40px;top:112px;font-size:40px;line-height:1.1;max-width:11em;z-index:1}
+.pn{background:var(--bg);color:var(--tx);padding:48px 56px;display:flex;flex-direction:column;justify-content:center}
+.pn h1{font-size:40px;margin-bottom:12px}
+.pn>p{color:var(--tx2);margin-bottom:24px}
+.pn :is(.btn,.btn2){width:100%}
+.pn .btn2{margin-top:12px}
+.pn .lk{font-size:16px}
+.pn .ms{margin:0 0 20px;padding:4px 8px 4px 16px;border-radius:4px}
+.as{display:flex;gap:8px;align-items:center;font:400 16px 'Geist Mono',ui-monospace,monospace;color:var(--tx2);margin-top:32px;flex-wrap:wrap}
+.as a{min-height:48px;display:inline-flex;align-items:center;gap:8px}
+
+/* ==== documentos legais (48 a 52) ======================================== */
+.dc{display:grid;grid-template-columns:240px minmax(0,68ch);gap:64px;padding-bottom:72px}
+.dc nav{align-self:start;position:sticky;top:24px;display:flex;flex-direction:column}
+.dc nav a{color:var(--tx2);padding:4px 0;font-size:16px;line-height:1.35;min-height:48px;display:flex;align-items:center}
+.dc article{line-height:1.7;overflow-wrap:anywhere;min-width:0}
+.legal-texto h2{margin:40px 0 12px;font-size:28px}
+.legal-texto h2:first-child{margin-top:0}
+.legal-texto h3{margin:24px 0 8px;font-size:20px}
+.legal-texto :is(p,ul,ol){margin:0 0 16px}
+.legal-texto a{text-decoration:underline;text-underline-offset:4px}
+.legal-texto table{border-collapse:collapse;width:100%;font-size:16px;margin-bottom:16px;display:block;overflow-x:auto}
+.legal-texto :is(td,th){border-top:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}
+.legal-texto code{white-space:normal}
+.registro{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0;font-size:16px;color:var(--tx2)}
+.registro div{display:flex;gap:8px}
+.registro dd{margin:0;color:var(--tx)}
+.legal-aviso{background:var(--sel);padding:12px 16px;border-radius:4px;margin-bottom:24px}
+.legal-aviso a,.legal-rodape a{text-decoration:underline;text-underline-offset:4px}
+.legal-rodape{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;font-size:16px;color:var(--tx2)}
+.legal-rodape nav{position:static;flex-direction:row;flex-wrap:wrap;gap:0 24px}
+.legal-rodape summary{min-height:48px;display:flex;align-items:center;cursor:pointer;color:var(--tx)}
+.legal-rodape ul{margin:0;padding-left:20px}
+.legal-rodape li a{display:inline-flex;min-height:48px;align-items:center}
+.ga{max-width:808px;margin:0 auto;padding:48px 48px 64px}
+.ga h1{margin-bottom:12px}
+.rs-espaco{height:32px}
+.ph .lk-texto{text-decoration:underline;text-underline-offset:4px;color:var(--tx)}
+.ga>p{color:var(--tx2);max-width:36em}
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin:32px 0;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rs b{display:block;font-weight:500}
+.rs p{font-size:16px;color:var(--tx2);line-height:1.5}
+.bx{margin-bottom:28px}
+.bx>h2{margin-bottom:12px}
+.bx .legal-texto{height:200px;overflow:auto;background:var(--paper);border:1px solid var(--bd);border-radius:4px;padding:20px 24px;font-size:16px}
+.bx .legal-texto h2{font:600 18px/1.4 'Mona Sans',system-ui,sans-serif;margin:16px 0 8px}
+.confirmacao{margin-bottom:24px}
+.confirmacao-alvo{display:flex;gap:12px;align-items:start;min-height:48px;cursor:pointer;line-height:1.45}
+.confirmacao-alvo input{margin-top:4px}
+.confirmacao-msg{color:var(--no);font-size:16px;margin-top:4px}
+.ga .ft{gap:16px}
+.recusa{margin-top:24px;font-size:16px;color:var(--tx2)}
+.recusa button{text-decoration:underline;text-underline-offset:4px;min-height:48px}
+.ma>div,.ma .cab{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1.2fr 1.2fr;gap:4px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.ma a{font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.ma .cab{color:var(--tx2);font-size:16px;padding:8px 0}
+.creditos{max-width:68ch;padding-bottom:72px}
+.creditos h2{margin:32px 0 12px}
+.creditos p,.creditos ul{margin:0 0 12px}
+.creditos a{text-decoration:underline;text-underline-offset:4px}
+
+/* ==== celular ============================================================ */
+@media(max-width:760px){
+  .hero{height:auto}
+  .say{width:auto;height:auto;padding:28px 20px 12px}
+  .say .btn{width:100%}
+  .view{position:static}
+  .view .cena{position:relative;inset:auto;aspect-ratio:var(--vw) / var(--vh)}
+  .two,.rt,.t-nivel .two{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:28px}
+  .tr{grid-template-columns:minmax(0,1fr)}
+  .bl{min-height:0;display:flex;flex-direction:column}
+  .bl>.cena{position:relative;inset:auto;aspect-ratio:var(--vw) / var(--vh);order:2}
+  .bl .in{padding:32px 20px}
+  .bl .in>.btn,.bl .in .acoes .btn{width:100%}
+  .nv .in{margin:0;padding:28px 20px}
+  .nv textarea{font-size:18px;padding:16px;min-height:220px}
+  .lado{display:none}
+  .ft :is(.btn,.btn2){padding:0 16px}
+  .ft .btn svg{display:none}
+  .rd{grid-template-columns:1fr}
+  .sheet{display:flex;flex-direction:column}
+  .sheet>.cena{order:2}
+  .sheet .ti{position:static;padding:24px 20px}
+  .sheet .ti .btn{width:100%;margin:0 0 12px}
+  .low .hd{flex-direction:column;align-items:stretch}
+  .nv-lista li{grid-template-columns:32px minmax(0,1fr) auto;gap:0 16px;padding:12px 0}
+  .nv-lista li>.q:nth-child(3){display:none}
+  .nv-lista .nt{grid-column:2;grid-row:2;font-size:16px;line-height:1.4}
+  .nv-lista .n{grid-row:1/3}
+  .nv-lista li>:last-child{grid-row:1/3;grid-column:3;font-size:16px}
+  .top{display:flex;flex-direction:column-reverse}
+  .top .ti{position:static;width:auto;padding:16px 20px 24px}
+  .nx .btn{width:100%}
+  .t-resultado .sheet .ti{width:auto}
+  .t-resultado .ti h1,.t-resultado .quase h1{font-size:40px}
+  .t-resultado .ti .btn{width:100%}
+  .ac{flex-direction:column}
+  .er{grid-template-columns:24px minmax(0,1fr);gap:8px 12px}
+  .er>div:last-child{grid-column:2}
+  .p{grid-template-columns:1fr;gap:8px;padding:24px 0}
+  .p :is(.btn,.btn2){margin-top:12px}
+  .g{grid-template-columns:1fr;gap:16px;margin:0 20px}
+  .s{grid-template-columns:1fr}
+  .s :is(.btn,.btn2){margin-top:12px}
+  .cd{grid-template-columns:minmax(0,1fr)}
+  .cd>div:last-child{flex-direction:row;gap:24px}
+  .t-entrada main{display:block}
+  .vs{height:320px}
+  .vs .app{left:20px;top:20px}
+  .vs h2{left:20px;right:20px;top:72px;font-size:28px;max-width:none}
+  .pn{padding:28px 20px 40px}
+  .dc{grid-template-columns:minmax(0,1fr);gap:24px}
+  .dc nav{display:none}
+  .ga{padding:28px 20px 40px}
+  .rs{grid-template-columns:1fr;gap:16px}
+  .ma>div{grid-template-columns:1fr}
+  .ma .cab{display:none}
+}

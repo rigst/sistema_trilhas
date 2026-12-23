@@ -1,11 +1,10 @@
-/* Destaque de sintaxe (Pygments · one-dark, ajustado ao tema Foco). Gerado. */
+/* Destaque de sintaxe (Pygments, one-dark). Gerado; a moldura no fim segue o redesenho. */
 pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
 span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
 td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
 span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
 .markdown-body .codehilite .hll { background-color: #ffffcc }
-.markdown-body .codehilite { background: #282C34; color: #ABB2BF }
 .markdown-body .codehilite .c { color: #7F848E } /* Comment */
 .markdown-body .codehilite .err { color: #ABB2BF } /* Error */
 .markdown-body .codehilite .esc { color: #ABB2BF } /* Escape */
@@ -84,7 +83,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .markdown-body .codehilite .vi { color: #E06C75 } /* Name.Variable.Instance */
 .markdown-body .codehilite .vm { color: #E06C75 } /* Name.Variable.Magic */
 .markdown-body .codehilite .il { color: #D19A66 } /* Literal.Number.Integer.Long */
-.markdown-body .codehilite{background:#0A0E1D;border:1px solid rgba(255,255,255,.08);border-radius:14px;
-  margin:1.5rem 0;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.4)}
-.markdown-body .codehilite pre{margin:0;padding:1.15rem 1.3rem;overflow-x:auto;
-  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86rem;line-height:1.75;background:transparent}
+/* Os tokens do Pygments usam classes curtas (.m, .s, .n, .p, .w...) que o
+   redesenho também usa (.m e .d escondem por tamanho de tela, .w é o contêiner).
+   Dentro do bloco, o span volta a ser texto corrido; as cores acima vencem
+   por especificidade. */
+.markdown-body .codehilite pre span{all:unset;display:inline!important}
+/* Moldura do bloco de código: petróleo nos quatro temas, sem sombra (trilhas.css --pre). */
+.markdown-body .codehilite{background:var(--pre);color:#ABB2BF;border-radius:6px;overflow:hidden}
+.markdown-body .codehilite pre{margin:0;padding:24px;overflow-x:auto;
+  font-family:"Geist Mono",ui-monospace,monospace;font-size:18px;line-height:1.65;background:transparent}
+@media(max-width:760px){.markdown-body .codehilite pre{font-size:16px;padding:16px}}
