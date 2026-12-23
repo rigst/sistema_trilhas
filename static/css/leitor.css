@@ -1,0 +1,230 @@
+/* Leitura e questões: o tópico (12 a 19), as questões (20, 22, 25), o chat
+   (16, 17), os painéis flutuantes (18, 19) e o conteúdo em Markdown, que
+   também aparece nos salvos, no resultado e nos slides do vídeo. */
+
+/* ==== barra petróleo do topo (leitura e questões) ======================== */
+.t-topico main,.t-questao main{min-height:100vh;display:flex;flex-direction:column;background:var(--paper)}
+.bar{display:flex;align-items:center;gap:12px;padding:16px 32px;min-height:80px}
+.bar .r{margin-left:auto}
+.bar .tit{margin-left:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:flex;border:1px solid #5b7680;border-radius:4px;overflow:hidden;flex:none}
+.seg button{min-height:46px;padding:0 20px;font-size:16px}
+.seg [aria-pressed=true]{background:#f3efe4;color:#0c2530}
+.ic{min-height:48px;min-width:48px;padding:0 12px;display:inline-flex;gap:8px;align-items:center;justify-content:center;border:1px solid #5b7680;border-radius:4px;font-size:16px;flex:none}
+.ic[aria-pressed=true]{background:#f3efe4;color:#0c2530}
+.pg{display:flex;gap:4px;padding:4px 32px 20px}
+.pg i{flex:1;height:4px;background:#35525c}
+.pg i.on{background:#ffd678}
+
+/* ==== leitor em cards e em artigo ======================================== */
+.leitor{flex:1;display:flex;flex-direction:column}
+.story-stage{flex:1;display:flex;flex-direction:column}
+#md-source{flex:1;display:flex;flex-direction:column}
+.mode-cards .story-card{display:none}
+.mode-cards .story-card.on{flex:1;display:flex;align-items:center}
+.story-card .sc-in{width:100%;max-width:1240px;margin:0 auto;padding:16px 48px 32px}
+.story-card.duas .sc-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+.sc-kicker{font-size:16px;color:var(--tx2);margin-bottom:12px}
+.sc-in>:is(h2,h3):first-child,.sc-in>.sc-kicker+:is(h2,h3),.sc-texto>:is(h2,h3):first-child{font-size:40px;line-height:1.1;margin:0 0 20px}
+.ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 32px 32px}
+.js .mode-cards .so-artigo,.js .mode-artigo .so-cards{display:none}
+html:not(.js) .so-cards{display:none}
+.mode-artigo .story-card .sc-in{max-width:740px;padding:0 32px}
+.mode-artigo .sc-kicker{display:none}
+.mode-artigo .story-card--fim{margin-top:40px;border-top:1px solid var(--line);padding-top:32px}
+.art-topo{width:100%;max-width:740px;margin:0 auto;padding:48px 32px 8px}
+.art-topo h1{font-size:40px;line-height:1.1;margin-bottom:16px}
+.art-ft{width:100%;max-width:740px;margin:40px auto 64px;padding:0 32px}
+.sc-fim{width:100%;max-width:800px;margin:0 auto}
+.sc-fim .fim{font:600 40px/1.1 'National Park',system-ui,sans-serif;margin-bottom:12px}
+.sc-fim>.src{font-size:18px;color:var(--tx2);margin-bottom:32px}
+.sc-fim .ft{margin-top:32px}
+.retrieval .src{color:var(--tx2);font-size:16px;margin-bottom:12px}
+.retrieval .enun{font-size:22px;font-weight:500;margin-bottom:16px}
+html:not(.js) .sc-fim{max-width:740px;padding:0 32px 48px}
+
+/* ==== conteúdo em Markdown =============================================== */
+.markdown-body{overflow-wrap:break-word;min-width:0;line-height:1.6}
+.leitor .markdown-body{font-size:calc(20px * var(--fscale))}
+.markdown-body>:first-child{margin-top:0}
+.markdown-body :is(h2,h3,h4){margin:32px 0 12px}
+.markdown-body h3{font-size:22px}
+.markdown-body h4{font-size:20px}
+.markdown-body p,.markdown-body :is(ul,ol){margin:0 0 16px}
+.markdown-body :is(ul,ol){padding-left:24px}
+.markdown-body li{margin:4px 0}
+.markdown-body a{color:var(--way);text-decoration:underline;text-underline-offset:3px}
+.markdown-body blockquote{margin:16px 0;padding:12px 20px;background:var(--soft);border-radius:4px;color:var(--tx2)}
+.markdown-body code{font-size:max(16px,.9em);white-space:normal}
+.markdown-body pre{margin:0;background:var(--pre);color:#eef0e8;border-radius:6px;padding:24px;font:400 18px/1.65 'Geist Mono',ui-monospace,monospace;overflow:auto}
+.markdown-body pre code{background:transparent;padding:0;color:inherit;font-size:inherit;white-space:pre}
+.markdown-body table{width:100%;border-collapse:collapse;margin:24px 0;font-size:18px;font-variant-numeric:tabular-nums}
+.markdown-body th{font-weight:400;font-size:16px;color:var(--tx2);text-align:left;padding:8px 12px 8px 0}
+.markdown-body td{border-top:1px solid var(--line);padding:12px 12px 12px 0;text-align:left}
+.markdown-body hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.markdown-body img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.markdown-body p:has(>img) em{display:block;font-size:16px;color:var(--tx3);margin-top:8px;font-style:normal}
+.markdown-body .codehilite{position:relative;margin:16px 0}
+.copy-btn{position:absolute;top:8px;right:8px;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid #5b7680;background:#0c2530;color:#f3efe4;font-size:16px}
+.markdown-body .mermaid{position:relative;display:flex;justify-content:safe center;margin:16px 0;padding:16px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;color:transparent}
+.markdown-body .mermaid[data-processed]{color:var(--tx)}
+.markdown-body .mermaid svg{max-width:100%;flex:none;height:auto}
+.markdown-body .mermaid foreignObject{overflow:visible}
+.mermaid-err-msg{font-size:16px;color:var(--tx2);padding:8px 16px}
+.mermaid-expand{position:absolute;right:8px;bottom:8px;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:4px;background:var(--paper)}
+.diagram-modal{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+.dm-top{display:flex;justify-content:flex-end;padding:12px}
+.dm-close{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:4px}
+.dm-body{flex:1;overflow:auto;padding:16px}
+.dm-hint{text-align:center;color:var(--tx2);font-size:16px;padding:12px}
+/* Caixas de destaque (!!! conceito, exemplo, dica, atencao, resumo, quiz). */
+.markdown-body .admonition{margin:16px 0;padding:16px 20px;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
+.markdown-body .admonition-title{font-weight:600;font-size:16px;margin:0 0 8px;color:var(--tx)}
+.markdown-body .admonition.atencao{background:var(--nobg)}
+.markdown-body .admonition.atencao .admonition-title{color:var(--no)}
+.markdown-body .admonition.resumo,.markdown-body .admonition.conceito{background:var(--sel)}
+.markdown-body .admonition>p:last-child{margin-bottom:0}
+.quiz-reveal{margin-top:8px;font-size:16px}
+.admonition.quiz .quiz-body{display:none}
+.admonition.quiz.revelado .quiz-body{display:block}
+
+/* ==== questões: avaliação, exercícios, revisão (20, 22, 25) ============== */
+.nq{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:8px 20px 28px}
+.nq :is(a,button,span){width:48px;height:48px;border-radius:4px;border:1.5px solid #5b7680;display:grid;place-items:center;font:700 18px 'National Park',system-ui,sans-serif;color:#f3efe4}
+.nq .ok{background:#ffd678;border-color:#ffd678;color:#0c2530}
+.nq .no{background:transparent;border:2px solid #f3a78f;color:#f3a78f}
+.nq [aria-current=step]{border:3px solid #fff;color:#fff}
+.qs{width:100%;max-width:800px;margin:0 auto;padding:48px 32px;flex:1}
+.qs .fim{font:600 40px/1.1 'National Park',system-ui,sans-serif;margin-bottom:12px}
+.qs>.src{font-size:18px;color:var(--tx2);margin-bottom:32px}
+.questao{border:0;margin:0;padding:0;min-width:0}
+.questao+.questao{margin-top:48px;padding-top:48px;border-top:1px solid var(--line)}
+.questao .src{color:var(--tx2);font-size:16px;margin-bottom:12px}
+.enun{font:500 26px/1.45 'Mona Sans',system-ui,sans-serif;letter-spacing:-.01em;margin-bottom:28px;text-wrap:pretty}
+.enun code{font-size:22px}
+.alt{display:flex;align-items:stretch;margin-top:12px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);min-height:64px}
+.alt>label{flex:1;display:flex;gap:20px;align-items:center;padding:12px 20px;line-height:1.4;cursor:pointer;min-width:0}
+.alt i{font:700 20px 'National Park',system-ui,sans-serif;flex:none}
+.alt .markdown-body{font-size:18px}
+.alt .markdown-body>:last-child{margin-bottom:0}
+.alt>button{min-width:56px;padding:0 20px;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--tx3)}
+.alt:has(:checked){border:2px solid var(--app);background:var(--sel)}
+.alt:has(:focus-visible){outline:2px solid var(--way);outline-offset:4px}
+.alt.no>label{text-decoration:line-through;color:var(--tx3)}
+.alt.no>label .markdown-body{color:var(--tx3)}
+.alt.ok{border:2px solid var(--way);background:var(--sel)}
+.alt.er{border:2px solid var(--no);background:var(--nobg)}
+.alt b{font-weight:500;font-size:16px;align-self:center;padding-right:20px;flex:none}
+.alt.ok b{color:var(--way)}
+.alt.er b{color:var(--no)}
+.alt :disabled{cursor:default}
+.why{margin-top:24px}
+.why h2{margin-bottom:8px}
+.why p{max-width:36em}
+.qs .ft{margin-top:32px}
+.qs .ft .r{margin-left:auto}
+.dica-descarte{font-size:16px;color:var(--tx2);margin-bottom:24px}
+.sk{height:16px;background:var(--trk);margin-bottom:16px;border-radius:2px}
+.sk-92{width:92%}
+.sk-70{width:70%}
+.sk-86{width:86%}
+.sk-58{width:58%}
+.sk-par{margin-top:32px}
+/* Uma questão por vez só com JS; sem ele, todas em sequência. */
+.js .um-por-vez .questao:not(.atual){display:none}
+.js .um-por-vez .questao+.questao{margin-top:0;padding-top:0;border-top:0}
+html:not(.js) .so-js{display:none}
+
+/* ==== painéis flutuantes: Aparência (18) e Passagem automática (19) ===== */
+.pa{position:fixed;right:32px;top:88px;width:400px;max-width:calc(100vw - 40px);background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:24px;z-index:7;box-shadow:0 16px 48px #0006}
+.pa h2{font-size:20px;margin-bottom:12px}
+.pa-topo{display:flex;justify-content:space-between;align-items:center;margin:-12px -12px 0 0}
+.pa-topo button{width:48px;height:48px;display:grid;place-items:center}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+.tm button{height:88px;border-radius:4px;border:1px solid var(--bd);padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.2}
+.tm b{font:600 24px 'National Park',system-ui,sans-serif}
+.tm [aria-pressed=true]{outline:3px solid var(--way);outline-offset:2px}
+.tm-escuro{background:#10191c;color:#ecebe3}
+.tm-claro{background:#f6f4ef;color:#1b1f1a}
+.tm-papel{background:#efe5cf;color:#35291a}
+.tm-preto{background:#000;color:#f0efe8}
+.tz{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tz .btn2{width:88px}
+.tz-menor{font-size:16px}
+.tz-maior{font-size:24px}
+.tp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tp button{height:48px;border:1px solid var(--bd);border-radius:4px;text-align:center}
+.tp [aria-pressed=true]{border:2px solid var(--way);background:var(--sel)}
+.pa p{font-size:16px;color:var(--tx2);margin:12px 0 24px;line-height:1.45}
+
+/* ==== chat de dúvidas (16, 17) =========================================== */
+.ch{position:fixed;right:0;top:0;bottom:0;width:440px;background:var(--bg);color:var(--tx);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:7;box-shadow:0 0 48px #0005}
+.ch.com-teclado{top:var(--chat-topo,0);bottom:auto;height:var(--chat-altura,100dvh)}
+.ch header{display:flex;align-items:center;gap:8px;padding:16px 16px 16px 24px;border-bottom:1px solid var(--line)}
+.ch header div{flex:1;min-width:0}
+.ch h2{font-size:22px}
+.ch header p{font-size:16px;color:var(--tx2)}
+.ch header button{width:48px;height:48px;display:grid;place-items:center;flex:none}
+.ch .fl{flex:1;padding:24px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.chat-vazio{color:var(--tx2)}
+.chat-bolha{max-width:100%}
+.chat-bolha--aluno{align-self:end;max-width:85%;background:var(--app);color:#fffdf9;padding:12px 16px;border-radius:4px}
+.chat-bolha--erro{color:var(--no)}
+.chat-bolha .codehilite{max-width:100%;overflow:hidden}
+.chat-bolha pre{font-size:16px;padding:16px;margin-top:12px}
+.chat-bolha .mermaid{max-width:100%}
+.chat-digitando{display:inline-flex;gap:4px;margin-left:6px}
+.chat-digitando i{width:6px;height:6px;border-radius:50%;background:var(--tx2)}
+.chat-lista{gap:0}
+.chat-item{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 56px 16px 0;border-bottom:1px solid var(--line);line-height:1.4;width:100%;text-align:left;cursor:pointer}
+.chat-item-topo{display:contents}
+.chat-item-nome{font-weight:500}
+.chat-item-quando,.chat-item-ctx{font-size:16px;color:var(--tx2)}
+.chat-item-previa{grid-column:1/3;color:var(--tx2)}
+.chat-item-apagar{position:absolute;right:0;top:12px;width:48px;height:48px;display:grid;place-items:center;color:var(--tx2)}
+.chat-lista-vazia{color:var(--tx2)}
+.wr{display:flex;gap:8px;padding:16px 24px 8px;border-top:1px solid var(--line)}
+.wr textarea{flex:1;height:48px;min-height:48px;resize:none;padding:10px 16px;font-size:18px;line-height:1.4}
+.wr .btn{padding:0 16px}
+.chat-rodape{padding:0 24px 16px;font-size:16px;color:var(--tx2);min-height:8px}
+
+/* ==== celular ============================================================ */
+@media(max-width:760px){
+  .bar{padding:12px 20px;flex-wrap:wrap;min-height:0}
+  .bar .back{width:100%}
+  .bar .r{display:none}
+  .t-questao .bar .back{width:auto}
+  .t-questao .bar .r{display:block}
+  .bar .seg{margin-right:auto}
+  .seg button{padding:0 16px}
+  .pg{padding:4px 20px 16px}
+  .story-card .sc-in{padding:24px 20px}
+  .story-card.duas .sc-in{display:block}
+  .sc-in>:is(h2,h3):first-child,.sc-in>.sc-kicker+:is(h2,h3),.sc-texto>:is(h2,h3):first-child{font-size:28px;margin-bottom:12px}
+  .leitor .markdown-body{font-size:calc(18px * var(--fscale))}
+  .markdown-body pre{font-size:16px;padding:16px}
+  .sc-apoio{margin-top:20px}
+  .ctl{padding:0 20px 20px}
+  .ctl :is(.btn,.btn2){padding:0 20px}
+  .art-topo{padding:28px 20px 8px}
+  .art-topo h1,.sc-fim .fim,.qs .fim{font-size:28px}
+  .art-ft{padding:0 20px;margin-bottom:40px}
+  .mode-artigo .story-card .sc-in{padding:0 20px}
+  .nq{display:grid;grid-template-columns:repeat(5,1fr)}
+  .nq :is(a,button,span){width:auto}
+  .qs{padding:28px 20px}
+  .enun{font-size:20px}
+  .enun code{font-size:18px}
+  .alt>label{gap:12px;padding:12px 16px}
+  .alt>button{padding:0 12px;min-width:48px}
+  .alt b{padding-right:12px}
+  .pa{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;border-radius:6px 6px 0 0}
+  .ch{width:auto;left:0;border:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .alt{transition:background-color .15s ease-out,border-color .15s ease-out}
+  .ch:not([hidden]){animation:entra-lado .2s ease-out}
+  .ch.saindo{animation:sai-lado .2s ease-in forwards}
+}
+@keyframes entra-lado{from{transform:translateX(24px);opacity:0}}
+@keyframes sai-lado{to{transform:translateX(24px);opacity:0}}

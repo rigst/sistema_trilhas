@@ -15,31 +15,24 @@ window.TrilhasDeck = function (root, opts) {
   let idx = 0;
   let rearm = null; // reinicia o cronômetro do autoplay a cada card exibido
 
-  list.forEach((_, i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "Ir para o card " + (i + 1));
-    b.addEventListener("click", () => show(i, i < idx ? "back" : "fwd"));
-    bars.appendChild(b);
-  });
+  // A barra só mostra o andamento (amarelo = já passou); navegar é com
+  // Anterior/Próximo, setas, toque nas laterais ou arrasto.
+  list.forEach(() => bars.appendChild(document.createElement("i")));
   const segs = Array.from(bars.children);
-  const movel = window.matchMedia("(max-width: 820px)");
+  const movel = window.matchMedia("(max-width: 760px)");
   const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
   let booted = false;
 
   function show(i, dir) {
     idx = Math.max(0, Math.min(list.length - 1, i));
     list.forEach((c, j) => c.classList.toggle("on", j === idx));
-    segs.forEach((b, j) => {
-      b.classList.toggle("done", j < idx);
-      b.classList.toggle("cur", j === idx);
-    });
-    if (count) count.textContent = (idx + 1) + " / " + list.length;
+    segs.forEach((b, j) => b.classList.toggle("on", j <= idx));
+    if (count) count.textContent = (idx + 1) + " de " + list.length;
     stage.dataset.dir = dir || "fwd";
     list[idx].scrollTop = 0;
     // No mobile o card não rola por dentro: leva a página ao topo do card.
     if (booted && movel.matches) {
-      const alvo = stage.getBoundingClientRect().top + window.scrollY - 116;
+      const alvo = stage.getBoundingClientRect().top + window.scrollY - 16;
       window.scrollTo({ top: Math.max(alvo, 0), behavior: semMovimento.matches ? "auto" : "smooth" });
     }
     booted = true;
@@ -89,30 +82,25 @@ window.TrilhasDeck = function (root, opts) {
   setMode(mode, false);
 
   /* ---- Passagem automática (autoplay) -----------------------------------
-     O FAB (irmão do "Aa") sempre abre o painel, com TODOS os controles à
-     vista: iniciar/pausar, parar e a velocidade — que pode ser ajustada a
-     qualquer momento, inclusive tocando. A preferência de tempo persiste em
-     opts.autoKey; navegação manual reinicia a contagem. */
+     O painel (19) abre e fecha pelo base.js, como os outros painéis; aqui
+     ficam iniciar/pausar, parar e o tempo, que persiste em opts.autoKey.
+     Navegação manual reinicia a contagem. */
   const apBtn = document.getElementById("autoplay-btn");
   const apPanel = document.getElementById("autoplay-panel");
-  if (opts.autoKey && apBtn && apPanel) {
-    apBtn.hidden = false;
+  if (opts.autoKey && apPanel) {
     const chips = Array.from(apPanel.querySelectorAll("[data-autoplay]"));
     const apToggle = apPanel.querySelector("#ap-toggle");
     const apStop = apPanel.querySelector("#ap-stop");
     const apLabel = apPanel.querySelector(".ap-label");
     let delay = 8;
-    try { delay = Number.parseInt(localStorage.getItem(opts.autoKey), 10) || 8; } catch (e) {}
+    try { delay = Number.parseInt(localStorage.getItem(opts.autoKey), 10) || 8; } catch (e) { /* modo privado */ }
     let playing = false, timer = null;
 
     const sync = () => {
       chips.forEach((b) => b.setAttribute("aria-pressed", +b.dataset.autoplay === delay ? "true" : "false"));
-      apBtn.classList.toggle("on", playing);
-      apPanel.classList.toggle("tocando", playing);
+      apBtn?.setAttribute("aria-pressed", playing ? "true" : "false");
       if (apLabel) apLabel.textContent = playing ? "Pausar" : "Iniciar";
-      if (apToggle) apToggle.setAttribute("aria-pressed", playing ? "true" : "false");
       root.classList.toggle("autoplay-on", playing);
-      root.style.setProperty("--ap-dur", delay + "s");
     };
     const stop = () => { playing = false; clearTimeout(timer); timer = null; sync(); };
     const arm = () => {
@@ -129,23 +117,11 @@ window.TrilhasDeck = function (root, opts) {
     };
     rearm = () => { if (playing) (idx >= list.length - 1 ? stop : arm)(); };
 
-    const openPanel = (open) => {
-      apPanel.toggleAttribute("hidden", !open);
-      apBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) { // um painel de cada vez ao lado do "Aa"
-        const rp = document.getElementById("reader-panel");
-        if (rp) rp.setAttribute("hidden", "");
-      }
-    };
-    apBtn.addEventListener("click", () => openPanel(apPanel.hasAttribute("hidden")));
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#reader-fab") && !apPanel.hasAttribute("hidden")) openPanel(false);
-    });
     if (apToggle) apToggle.addEventListener("click", () => { playing ? stop() : play(); });
-    if (apStop) apStop.addEventListener("click", () => { stop(); openPanel(false); });
+    if (apStop) apStop.addEventListener("click", () => { stop(); apPanel.hidden = true; });
     chips.forEach((b) => b.addEventListener("click", () => {
       delay = +b.dataset.autoplay || 8;
-      try { localStorage.setItem(opts.autoKey, delay); } catch (e) {}
+      try { localStorage.setItem(opts.autoKey, delay); } catch (e) { /* modo privado */ }
       sync();
       if (playing) arm(); // ajusta o ritmo sem interromper a leitura
     }));

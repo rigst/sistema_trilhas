@@ -1,0 +1,13 @@
+{% load md %}
+{# Questão de verificação do fim do tópico (14): a escolha já é a resposta (retrieval.js). #}
+<div class="retrieval" data-verificar="{% url 'avaliacoes:retrieval_verificar' pergunta_retrieval.pk %}"{% if pergunta_retrieval.respondida %} data-respondida{% endif %}>
+  <p class="src">Questão de verificação</p>
+  <div class="enun markdown-body">{{ pergunta_retrieval.enunciado_md|md }}</div>
+  {% for alt in pergunta_retrieval.alternativas %}
+    <div class="alt{% if pergunta_retrieval.respondida %}{% if alt.letra == pergunta_retrieval.gabarito %} ok{% elif alt.letra == pergunta_retrieval.alternativa_escolhida %} er{% endif %}{% endif %}" data-letra="{{ alt.letra }}">
+      <label><input type="radio" class="vh" name="retrieval_{{ pergunta_retrieval.pk }}" value="{{ alt.letra }}"{% if alt.letra == pergunta_retrieval.alternativa_escolhida %} checked{% endif %}{% if pergunta_retrieval.respondida %} disabled{% endif %}><i>{{ alt.letra }}</i><span class="markdown-body">{{ alt.texto|md_inline }}</span></label>
+      {% if pergunta_retrieval.respondida %}{% if alt.letra == pergunta_retrieval.gabarito %}<b>Certa</b>{% elif alt.letra == pergunta_retrieval.alternativa_escolhida %}<b>Sua escolha</b>{% endif %}{% endif %}
+    </div>
+  {% endfor %}
+  <div class="why markdown-body" aria-live="polite">{% if pergunta_retrieval.respondida %}{{ pergunta_retrieval.explicacao_md|md }}{% endif %}</div>
+</div>

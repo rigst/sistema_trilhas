@@ -4,8 +4,11 @@
    remendado no lugar, senão a conversa se perderia a cada resposta. */
 (() => {
   const painel = document.getElementById("chat-painel");
-  const abrir = document.getElementById("chat-abrir");
-  if (!painel || !abrir) return;
+  // Mais de um botão abre o painel: o do menu, o da barra do celular e o do
+  // leitor. O foco volta para o que foi usado.
+  const abridores = Array.from(document.querySelectorAll("[data-chat-abrir]"));
+  if (!painel || !abridores.length) return;
+  let abrir = abridores[0];
 
   const fluxo = document.getElementById("chat-fluxo");
   const vazio = document.getElementById("chat-vazio");
@@ -228,8 +231,6 @@
     campo.value = "";
     ajustarAltura();
     verLista(false);
-    botao.classList.add("voando");
-    setTimeout(() => botao.classList.remove("voando"), 500);
     void enviar(pergunta);
   });
 
@@ -373,7 +374,7 @@
      passa a ocupar exatamente a área visível — campo colado no teclado, fim
      da conversa logo acima dele. No desktop o painel é flutuante e nada muda. */
   const vv = window.visualViewport;
-  const telaCheia = window.matchMedia("(max-width: 40rem)");
+  const telaCheia = window.matchMedia("(max-width: 760px)");
   let tecladoAberto = false;
   const encaixarNoTeclado = () => {
     if (!vv || painel.hasAttribute("hidden") || !telaCheia.matches) {
@@ -406,10 +407,8 @@
   });
 
   const alternar = (mostrar) => {
-    abrir.setAttribute("aria-expanded", mostrar ? "true" : "false");
+    abridores.forEach((b) => b.setAttribute("aria-expanded", mostrar ? "true" : "false"));
     if (mostrar) {
-      abrir.classList.remove("chama");
-      try { localStorage.setItem("trilhas-chat-visto", "1"); } catch (e) {}
       painel.classList.remove("saindo");
       painel.removeAttribute("hidden");
       if (!carregado) void carregar();
@@ -434,7 +433,10 @@
     abrir.focus();
   };
 
-  abrir.addEventListener("click", () => alternar(painel.hasAttribute("hidden")));
+  abridores.forEach((b) => b.addEventListener("click", () => {
+    abrir = b;
+    alternar(painel.hasAttribute("hidden"));
+  }));
   document.getElementById("chat-fechar").addEventListener("click", () => alternar(false));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || painel.hasAttribute("hidden")) return;
@@ -458,7 +460,4 @@
     attributeFilter: ["style"],
   });
 
-  try {
-    if (!localStorage.getItem("trilhas-chat-visto")) abrir.classList.add("chama");
-  } catch (e) { /* sem localStorage, sem chamada: não é essencial */ }
 })();

@@ -1,0 +1,16 @@
+{% load ilustracoes_tags %}
+{# Fim do tópico (14). Vira o último card do deck; no modo artigo, fecha a leitura. #}
+<section class="sc-fim" id="story-final">
+  <h2 class="fim">Tópico concluído</h2>
+  <p class="src">{% if ganhou_xp %}Mais {{ xp_topico }} XP. {% endif %}{{ subtopico.titulo }}, tópico {{ passo }} de {{ total }}.</p>
+  {% if pergunta_retrieval %}{% include 'trilhas/_retrieval.html' %}{% endif %}
+  <div class="ft"{% if pergunta_retrieval and not pergunta_retrieval.respondida %} data-apos-resposta{% endif %}>
+    <a class="btn2" href="{% url 'trilhas:nivel' nivel.pk %}">Ver todos os tópicos</a>
+    {% if proximo %}
+      <a class="btn" href="{% url 'trilhas:topico' nivel.pk proximo.ordem %}">Próximo tópico <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+    {% else %}
+      <a class="btn" href="{% url 'avaliacoes:exercicios' nivel.pk %}">Concluir e praticar <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></a>
+    {% endif %}
+  </div>
+  {% if subtopico|pode_gerar_ilustracoes %}<div class="so-cards">{% include "ilustracoes/_botao_gerar.html" %}</div>{% endif %}
+</section>

@@ -1,14 +1,3 @@
-<script nonce="{{ request.csp_nonce }}">
-(() => {
-  const url = "{{ poll_url }}", initial = "{{ poll_status }}";
-  const tick = async () => {
-    try {
-      const r = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      const d = await r.json();
-      if (d.status !== initial) { location.reload(); return; }
-    } catch (e) {}
-    setTimeout(tick, 3000);
-  };
-  setTimeout(tick, 3000);
-})();
-</script>
+{% load static %}{# Espera (geração por IA): consulta o status e recarrega quando ele muda (static/js/poll.js). #}
+<span hidden data-poll="{{ poll_url }}" data-poll-status="{{ poll_status }}"></span>
+<script src="{% static 'js/poll.js' %}" defer></script>
