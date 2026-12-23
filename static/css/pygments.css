@@ -92,4 +92,6 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .markdown-body .codehilite{background:var(--pre);color:#ABB2BF;border-radius:6px;overflow:hidden}
 .markdown-body .codehilite pre{margin:0;padding:24px;overflow-x:auto;
   font-family:"Geist Mono",ui-monospace,monospace;font-size:18px;line-height:1.65;background:transparent}
-@media(max-width:760px){.markdown-body .codehilite pre{font-size:16px;padding:16px}}
+/* o Copiar fica numa faixa própria no topo: por cima do código ele escondia o fim da linha */
+.markdown-body .codehilite pre{padding-top:64px}
+@media(max-width:760px){.markdown-body .codehilite pre{font-size:16px;padding:60px 16px 16px}}

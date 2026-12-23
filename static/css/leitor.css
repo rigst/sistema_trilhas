@@ -172,6 +172,7 @@ html:not(.js) .so-js{display:none}
 .chat-bolha--erro{color:var(--no)}
 .chat-bolha .codehilite{max-width:100%;overflow:hidden}
 .chat-bolha pre{font-size:16px;padding:16px;margin-top:12px}
+.chat-bolha .codehilite pre{padding-top:60px}
 .chat-bolha .mermaid{max-width:100%}
 .chat-digitando{display:inline-flex;gap:4px;margin-left:6px}
 .chat-digitando i{width:6px;height:6px;border-radius:50%;background:var(--tx2)}
