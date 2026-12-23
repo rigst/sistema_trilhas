@@ -1,38 +1,32 @@
 {% extends "base.html" %}
+{% load montanha %}
 {% block title %}Nova trilha · Trilhas de Estudo{% endblock %}
+{% block body_class %}t-bl{% endblock %}
 
 {% block content %}
-<section class="page narrow">
-  <div class="page-head">
-    <div class="eyebrow">Passo 1 de 3</div>
-    <h1 class="h1">O que você quer aprender?</h1>
-    <p class="sub">Descreva livremente: pode ser amplo. A IA vai fazer algumas perguntas para afinar o plano.</p>
-    {% include 'partials/aviso_diamante.html' %}
+{# 26: o tema, do jeito da pessoa. A montanha ainda sem cor, ao lado. #}
+<section class="bl nv">
+  <div class="lado">{% cena_vazia "lado" "noite" %}</div>
+  <div class="in">
+    <h1>O que você quer aprender?</h1>
+    <p>Descreva livremente: pode ser amplo. A IA vai fazer algumas perguntas para afinar o plano.</p>
+    {% if diamantes < 1 %}
+      <p class="sem-diamante">Você está sem diamantes. Ganhe mais estudando: {{ regra_dos_diamantes }}. Faltam {{ xp_para_proximo_diamante }} XP para o próximo.</p>
+      <a class="btn2" href="{% url 'dashboard' %}"><svg class="ic-svg" width="16" height="16" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar ao painel</a>
+    {% else %}
+      <form method="post" action="{% url 'trilhas:criar' %}">
+        {% csrf_token %}
+        <label for="tema_livre">Tema</label>
+        <textarea id="tema_livre" name="tema_livre" rows="5" required minlength="20"
+          placeholder="Ex.: quero aprender programação em Python voltada para análise de dados, do zero até conseguir fazer projetos práticos.">{{ tema_livre }}</textarea>
+        <p class="hint">Escreva ao menos uma frase (mín. 5 palavras) com o conceito geral e o foco. Quanto mais contexto, melhor o plano que a IA monta.</p>
+        {% include 'partials/aviso_diamante.html' %}
+        <div class="ft">
+          <a class="btn2" href="{% url 'dashboard' %}">Cancelar</a>
+          <button type="submit" class="btn">Gerar perguntas <svg class="ic-svg" aria-hidden="true"><use href="#i-seguir"/></svg></button>
+        </div>
+      </form>
+    {% endif %}
   </div>
-
-  {% if diamantes < 1 %}
-    <div class="callout callout-warn">
-      Você está sem diamantes. Ganhe mais estudando: a cada 10 níveis de XP
-      (≈ concluir uma trilha) você recebe um novo diamante. Faltam
-      {{ xp_para_proximo_diamante }} XP para o próximo.
-    </div>
-    <div class="form-actions">
-      <a class="btn btn-ghost" href="{% url 'dashboard' %}">Voltar ao painel</a>
-    </div>
-  {% else %}
-  <form method="post" action="{% url 'trilhas:criar' %}">
-    {% csrf_token %}
-    <div class="field">
-      <label for="tema_livre">Tema</label>
-      <textarea id="tema_livre" name="tema_livre" rows="5" required minlength="20"
-        placeholder="Ex.: quero aprender programação em Python voltada para análise de dados, do zero até conseguir fazer projetos práticos.">{{ tema_livre }}</textarea>
-      <p class="field-hint">Escreva ao menos uma frase (mín. 5 palavras) com o conceito geral e o foco — quanto mais contexto, melhor o plano que a IA monta.</p>
-    </div>
-    <div class="form-actions">
-      <a class="btn btn-ghost" href="{% url 'dashboard' %}">Cancelar</a>
-      <button type="submit" class="btn btn-primary">Gerar perguntas →</button>
-    </div>
-  </form>
-  {% endif %}
 </section>
 {% endblock %}

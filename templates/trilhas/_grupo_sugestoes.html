@@ -1,0 +1,20 @@
+{# Um grupo de sugestões (Aprofundar, Nova direção), só se tiver alguma. #}
+<section class="g" data-grupo="{{ tipo }}">
+  <h2>{{ rotulo }}</h2>
+  <div>
+    {% for s in sugestoes %}{% if s.tipo == tipo %}
+      <div class="s">
+        <div>
+          <h2>{{ s.titulo }}</h2>
+          {% if s.enfoque %}<p>{{ s.enfoque }}</p>{% endif %}
+          {% if s.topicos %}<p class="tp">{{ s.topicos|join:", " }}</p>{% endif %}
+        </div>
+        {% if s.trilha_id %}
+          <a class="btn2" href="{% url 'trilhas:detalhe' s.trilha_id %}">Abrir a trilha criada</a>
+        {% else %}
+          <form method="post" action="{% url 'trilhas:sugestao_aceitar' s.pk %}">{% csrf_token %}<button type="submit" class="btn2">Criar esta trilha</button></form>
+        {% endif %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+</section>

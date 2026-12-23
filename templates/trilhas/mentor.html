@@ -1,80 +1,65 @@
 {% extends "base.html" %}
+{% load montanha %}
 {% block title %}Mentor · Trilhas de Estudo{% endblock %}
+{% block body_class %}{% if percurso.status == 'gerando' or percurso.status == 'erro' %}t-bl{% else %}t-mentor{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page narrow" id="mentor-page">
-  <div class="page-head">
-    <a class="back-link" href="{% url 'dashboard' %}">← Minhas trilhas</a>
-    <div class="badges"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#ic-compass"/></svg> Mentor pessoal</span></div>
-    <h1 class="h1">Seu percurso de hoje</h1>
-    <p class="sub">Um plano equilibrado para manter todas as trilhas evoluindo: o que aprender e o que revisar agora.</p>
-  </div>
-
 {% if percurso.status == 'gerando' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">O mentor está analisando suas trilhas…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">Avaliando seu progresso, o que está parado e o que precisa de reforço.</p>
-    <div class="pbar"><i></i></div>
-  </div>
+  {# 31: o mentor olhando as trilhas. #}
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.4 %}
+    <div class="in">
+      <h1>O mentor está analisando suas trilhas</h1>
+      <p>Avaliando seu progresso, o que está parado e o que precisa de reforço.</p>
+    </div>
+  </section>
 
 {% elif percurso.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Não foi possível montar o percurso</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">{{ percurso.erro|default:"Comece ou avance ao menos uma trilha para o mentor ter o que planejar." }}</p>
-    <form method="post" action="{% url 'trilhas:mentor_atualizar' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-primary">Tentar novamente</button>
-    </form>
-  </div>
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Não foi possível montar o percurso</h1>
+      <p>{{ percurso.erro|default:"Comece ou avance ao menos uma trilha para o mentor ter o que planejar." }}</p>
+      <form class="acoes" method="post" action="{% url 'trilhas:mentor_atualizar' %}">{% csrf_token %}<button type="submit" class="btn">Tentar novamente</button></form>
+    </div>
+  </section>
 
 {% else %}
-  {% if percurso.resumo %}
-    <div class="mentor-fala card pad">
-      <span class="mentor-av"><svg class="ic" aria-hidden="true"><use href="#ic-compass"/></svg></span>
-      <p>{{ percurso.resumo }}</p>
+  {# 30: o percurso de hoje, um passo por linha. #}
+  <div class="w ph">
+    <div class="row">
+      <h1>Seu percurso de hoje</h1>
+      <form method="post" action="{% url 'trilhas:mentor_atualizar' %}">{% csrf_token %}<button type="submit" class="btn2">Atualizar percurso</button></form>
     </div>
-  {% endif %}
-
-  <ol class="percurso">
-    {% for passo in passos %}
-      <li class="passo passo--{{ passo.tipo }}">
-        <span class="passo-num">{{ passo.ordem }}</span>
-        <div class="passo-card card pad">
-          <div class="passo-tag">
-            {% if passo.tipo == 'aprender' %}<svg class="ic" aria-hidden="true"><use href="#ic-book"/></svg> Aprender
-            {% elif passo.tipo == 'avaliar' %}<svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg> Avaliação
-            {% else %}<svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg> Revisar{% endif %}
-            {% if passo.nivel %}<span class="passo-trilha">· {{ passo.nivel.trilha.titulo|truncatechars:40 }}</span>{% endif %}
-          </div>
-          <h3 class="passo-titulo">{{ passo.titulo }}</h3>
-          {% if passo.motivo %}<p class="passo-motivo">{{ passo.motivo }}</p>{% endif %}
-          <div class="passo-cta">
-            {% if passo.tipo == 'aprender' and passo.nivel and passo.subtopico_ordem %}
-              <a class="btn btn-primary" href="{% url 'trilhas:topico' passo.nivel.pk passo.subtopico_ordem %}">Continuar ▶</a>
-            {% elif passo.tipo == 'avaliar' and passo.nivel %}
-              <a class="btn btn-primary" href="{% url 'trilhas:nivel' passo.nivel.pk %}">Ir para a avaliação ⚔</a>
-            {% elif passo.tipo == 'revisar' and passo.nivel %}
-              <a class="btn btn-ghost" href="{% url 'trilhas:nivel' passo.nivel.pk %}">Revisar nível</a>
-            {% elif passo.tipo == 'revisar_global' %}
-              <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}
-                <button type="submit" class="btn btn-ghost">Fazer revisão 🔁</button>
-              </form>
-            {% endif %}
-          </div>
-        </div>
-      </li>
-    {% empty %}
-      <li class="muted">O mentor não encontrou passos agora. Que tal começar uma nova trilha?</li>
-    {% endfor %}
-  </ol>
-
-  <div class="form-actions" style="justify-content:center;margin-top:1.6rem">
-    <form method="post" action="{% url 'trilhas:mentor_atualizar' %}">{% csrf_token %}
-      <button type="submit" class="btn btn-ghost">🧭 Atualizar percurso</button>
-    </form>
+    <p>Um plano equilibrado para manter todas as trilhas evoluindo: o que aprender e o que revisar agora.</p>
+    {% if percurso.resumo %}<p class="fala">{{ percurso.resumo }}</p>{% endif %}
   </div>
+  <section class="w ps">
+    {% for passo in passos %}
+      <div class="p">
+        <span>{% if passo.tipo == 'aprender' %}Aprender{% elif passo.tipo == 'avaliar' %}Avaliação{% else %}Revisar{% endif %}</span>
+        <div>
+          <h2>{{ passo.titulo }}</h2>
+          {% if passo.nivel %}<small>{{ passo.nivel.trilha.titulo }}</small>{% endif %}
+          {% if passo.motivo %}<p>{{ passo.motivo }}</p>{% endif %}
+        </div>
+        <div>
+          {% if passo.tipo == 'aprender' and passo.nivel and passo.subtopico_ordem %}
+            <a class="{% if forloop.first %}btn{% else %}btn2{% endif %}" href="{% url 'trilhas:topico' passo.nivel.pk passo.subtopico_ordem %}">Continuar</a>
+          {% elif passo.tipo == 'avaliar' and passo.nivel %}
+            <a class="{% if forloop.first %}btn{% else %}btn2{% endif %}" href="{% url 'trilhas:nivel' passo.nivel.pk %}">Ir para a avaliação</a>
+          {% elif passo.tipo == 'revisar' and passo.nivel %}
+            <a class="btn2" href="{% url 'trilhas:nivel' passo.nivel.pk %}">Revisar nível</a>
+          {% elif passo.tipo == 'revisar_global' %}
+            <form method="post" action="{% url 'avaliacoes:revisar' %}">{% csrf_token %}<button type="submit" class="btn2">Fazer revisão</button></form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="q">O mentor não encontrou passos agora. Que tal começar uma nova trilha?</p>
+    {% endfor %}
+  </section>
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}

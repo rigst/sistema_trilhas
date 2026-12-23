@@ -1,76 +1,43 @@
 {% extends "base.html" %}
+{% load montanha %}
 {% block title %}Sugestões de trilhas · Trilhas de Estudo{% endblock %}
+{% block body_class %}{% if sessao.status == 'gerando' or sessao.status == 'erro' %}t-bl{% else %}t-sugestoes{% endif %}{% endblock %}
 
 {% block content %}
-<section class="page" id="sugestoes-page">
-  <div class="spread page-head">
-    <div>
-      <a class="back-link" href="{% url 'dashboard' %}">← Minhas trilhas</a>
-      <div class="badges"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#ic-spark"/></svg> Sugestões por IA</span></div>
-      <h1 class="h1">Sugestões de trilhas</h1>
-      <p class="sub">Caminhos para <strong>aprofundar</strong> o que você já estuda e abrir <strong>novas direções</strong>. Ficam salvos aqui até você pedir novas.</p>
-    </div>
-    {% if sessao.status == 'pronto' %}
-      <div class="home-actions">
-        <a class="btn btn-primary" href="{% url 'trilhas:sugestoes_nova' %}"><svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg> Gerar novas</a>
-      </div>
-    {% endif %}
-  </div>
-
 {% if sessao.status == 'gerando' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <span class="orb"></span>
-    <h2 class="h2">A IA está pensando em novos caminhos…</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">Analisando suas trilhas para propor por onde aprofundar e que direções novas explorar.</p>
-    <div class="pbar"><i></i></div>
-  </div>
+  <section class="bl esc" role="status" aria-live="polite">
+    {% cena_espera 0.5 %}
+    <div class="in">
+      <h1>A IA está pensando em novos caminhos</h1>
+      <p>Analisando suas trilhas para propor por onde aprofundar e que direções novas explorar.</p>
+    </div>
+  </section>
 
 {% elif sessao.status == 'erro' %}
-  <div class="card pad gen-center" role="status" aria-live="polite">
-    <h2 class="h2">Não foi possível gerar as sugestões</h2>
-    <p class="sub" style="margin:.4rem auto 1.2rem">{{ sessao.erro|default:"Tente novamente em instantes." }}</p>
-    <a class="btn btn-primary" href="{% url 'trilhas:sugestoes_nova' %}">Tentar novamente</a>
-  </div>
+  <section class="bl esc" role="alert">
+    {% cena_vazia %}
+    <div class="in">
+      <h1>Não foi possível gerar as sugestões</h1>
+      <p>{{ sessao.erro|default:"Tente novamente em instantes." }}</p>
+      <div class="acoes"><a class="btn" href="{% url 'trilhas:sugestoes_nova' %}">Tentar novamente</a></div>
+    </div>
+  </section>
 
 {% else %}
-  <p class="sugg-meta muted">Geradas em {{ sessao.criada_em|date:"d/m/Y, H:i" }} · com base em {{ sessao.trilhas_base.count }} trilha{{ sessao.trilhas_base.count|pluralize }}.</p>
-
-  <div class="sugg-grid">
-    {% for s in sugestoes %}
-      <article class="sugg-card sugg-card--{{ s.tipo }}">
-        <span class="sugg-tag">
-          {% if s.tipo == 'aprofundar' %}<svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg> Aprofundar
-          {% else %}<svg class="ic" aria-hidden="true"><use href="#ic-compass"/></svg> Nova direção{% endif %}
-        </span>
-        <h3 class="sugg-titulo">{{ s.titulo }}</h3>
-        {% if s.enfoque %}<p class="sugg-enfoque">{{ s.enfoque }}</p>{% endif %}
-        {% if s.topicos %}
-          <div class="sugg-topicos">
-            <span class="sugg-topicos-label">Principais tópicos</span>
-            <ul>
-              {% for t in s.topicos %}<li>{{ t }}</li>{% endfor %}
-            </ul>
-          </div>
-        {% endif %}
-        <form class="sugg-foot" method="post" action="{% url 'trilhas:sugestao_aceitar' s.pk %}">
-          {% csrf_token %}
-          {% if s.trilha_id %}
-            <a class="btn btn-ghost sugg-cta" href="{% url 'trilhas:detalhe' s.trilha_id %}">Trilha criada ✓</a>
-          {% else %}
-            <button type="submit" class="btn btn-primary sugg-cta">Criar esta trilha →</button>
-          {% endif %}
-        </form>
-      </article>
-    {% empty %}
-      <p class="muted">A IA não retornou sugestões desta vez.</p>
-    {% endfor %}
+  {# 32: a última rodada, agrupada. Fica aqui até a pessoa pedir outra. #}
+  <div class="w ph">
+    <div class="row">
+      <h1>Sugestões de trilhas</h1>
+      <a class="btn" href="{% url 'trilhas:sugestoes_nova' %}">Gerar novas</a>
+    </div>
+    <p>Caminhos para aprofundar o que você já estuda e abrir novas direções. Ficam salvos aqui até você pedir novas.</p>
+    <p class="meta">Geradas em {{ sessao.criada_em|date:"d/m/Y, H:i" }}, com base em {{ sessao.trilhas_base.count }} trilha{{ sessao.trilhas_base.count|pluralize }}.</p>
   </div>
-
-  <div class="form-actions" style="justify-content:center;margin-top:2rem">
-    <a class="btn btn-ghost" href="{% url 'trilhas:sugestoes_nova' %}"><svg class="ic" aria-hidden="true"><use href="#ic-refresh"/></svg> Gerar novas sugestões</a>
-  </div>
+  {% for tipo, rotulo in grupos_sugestao %}
+    {% include 'trilhas/_grupo_sugestoes.html' %}
+  {% endfor %}
+  {% if not sugestoes %}<p class="w q">A IA não retornou sugestões desta vez.</p>{% endif %}
 {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}
