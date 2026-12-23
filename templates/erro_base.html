@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load montanha %}
+{% comment %}
+Erros (54) e sem conexão (56): a montanha apagada e o próximo passo. O 400 e o
+403 usam o mesmo desenho do 404. O 500 é à parte (500.html): não pode
+depender de usuário nem de contexto.
+{% endcomment %}
+{% block body_class %}t-bl{% endblock %}
+
+{% block content %}
+<section class="bl esc">
+  {% cena_vazia %}
+  <div class="in">
+    <h1>{% block h1 %}{% endblock %}</h1>
+    <p>{% block texto %}{% endblock %}</p>
+    <div class="acoes">{% block acao %}<a class="btn" href="{% url 'dashboard' %}">Voltar ao início</a>{% endblock %}</div>
+  </div>
+</section>
+{% endblock %}

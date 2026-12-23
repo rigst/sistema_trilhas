@@ -1,62 +1,43 @@
-<!DOCTYPE html>
+{% load montanha %}<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <title>Certificado · {{ trilha.titulo }}</title>
+{# 53: A4 deitado, gerado pelo WeasyPrint. O base_url do PDF é a pasta static/, por isso os caminhos relativos. #}
 <style>
   @page { size: A4 landscape; margin: 0; }
+  @font-face { font-family: 'National Park'; font-weight: 500 700; src: url(fonts/national-park-latin.woff2) format('woff2'), url(fonts/national-park-latin-ext.woff2) format('woff2'); }
+  @font-face { font-family: 'Mona Sans'; font-weight: 400 700; src: url(fonts/mona-sans-latin.woff2) format('woff2'), url(fonts/mona-sans-latin-ext.woff2) format('woff2'); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Georgia, "Times New Roman", serif; color: #16223a; }
-  .sheet {
-    width: 297mm; height: 210mm; padding: 22mm 26mm; position: relative;
-    background: #fbfcff;
-    background-image: radial-gradient(1200px 400px at 85% -10%, #e9f7f4, transparent),
-                      radial-gradient(900px 400px at 0% 110%, #eef0ff, transparent);
-  }
-  .frame { position: absolute; inset: 12mm; border: 2px solid #2DD4BF; border-radius: 8mm; }
-  .frame::before { content:""; position:absolute; inset:3mm; border:1px solid #cfe8e3; border-radius:6mm; }
-  .inner { position: relative; height: 100%; display: flex; flex-direction: column;
-           align-items: center; justify-content: center; text-align: center; padding: 0 20mm; }
-  .brand { display:flex; align-items:center; gap:10px; margin-bottom: 10mm; }
-  .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#2DD4BF,#8B7CF6);
-          color:#062820; font-weight:800; font-family: Arial, sans-serif; display:flex; align-items:center; justify-content:center; }
-  .brand span { font-family: Arial, sans-serif; font-weight: 700; letter-spacing: .04em; color:#16223a; }
-  .eyebrow { font-family: Arial, sans-serif; letter-spacing: .35em; text-transform: uppercase;
-             font-size: 11px; color: #2b9e8c; margin-bottom: 6mm; }
-  h1 { font-size: 40px; letter-spacing: .01em; margin-bottom: 4mm; }
-  .to { font-family: Arial, sans-serif; color:#5a667e; font-size: 13px; margin-bottom: 3mm; }
-  .aluno { font-size: 30px; color:#0f1a30; border-bottom: 2px solid #2DD4BF; display:inline-block; padding: 0 6mm 2mm; margin-bottom: 6mm; }
-  .desc { font-size: 15px; color:#3a4763; max-width: 180mm; line-height: 1.6; margin-bottom: 7mm; }
-  .desc b { color:#0f1a30; }
-  .titulos { display:flex; flex-wrap:wrap; gap: 6px; justify-content:center; margin-bottom: 10mm; }
-  .chip { font-family: Arial, sans-serif; font-size: 11px; padding: 4px 10px; border-radius: 999px;
-          background: #eef6f5; color:#1f7d6e; border:1px solid #cfe8e3; }
-  .foot { display:flex; justify-content: space-between; align-items:flex-end; width: 100%;
-          font-family: Arial, sans-serif; font-size: 12px; color:#5a667e; margin-top: auto; }
-  .sig { text-align:center; }
-  .sig .line { width: 60mm; border-top: 1px solid #9aa7bf; margin-bottom: 2mm; }
-  .sig b { color:#16223a; }
+  html, body { width: 297mm; height: 210mm; }
+  body { background: #fffdf9; color: #1b1f1a; font: 400 13pt/1.5 'Mona Sans', sans-serif; }
+  .a4 { width: 297mm; height: 210mm; display: flex; flex-direction: column; overflow: hidden; }
+  .cert { display: block; width: 297mm; height: 109mm; flex: none; background: #0c2530; }
+  {% if cena_de_fundo %}.cert { background: #0c2530 url({{ cena_de_fundo }}) center / cover no-repeat; }{% endif %}
+  .tx { position: relative; height: 101mm; padding: 9mm 17mm 0; }
+  .sup { color: #50554d; }
+  h1 { font: 600 34pt/1.05 'National Park', sans-serif; letter-spacing: -.01em; margin: 1mm 0 3mm; }
+  .de { font-size: 14pt; max-width: 210mm; }
+  .de b { font-weight: 600; }
+  .titulos { margin-top: 2mm; color: #50554d; font-size: 11pt; }
+  footer { position: absolute; left: 17mm; right: 17mm; bottom: 10mm; display: flex; justify-content: space-between; align-items: center; font-size: 11pt; color: #50554d; }
+  .sg { display: flex; gap: 3mm; align-items: center; color: #1b1f1a; white-space: nowrap; }
+  .sg svg { width: 6mm; height: 6mm; }
 </style>
 </head>
 <body>
-  <div class="sheet">
-    <div class="frame"></div>
-    <div class="inner">
-      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path stroke-dasharray=".1 3.3" d="M5 19.4C10.6 19.1 9.4 11.6 15.2 9.6"/><circle cx="5" cy="19.4" r="1.8" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="M17.7 3.4l1.2 2.9 2.9 1.2-2.9 1.2-1.2 2.9-1.2-2.9-2.9-1.2 2.9-1.2z"/></svg></span><span>Trilhas de Estudo</span></div>
-      <div class="eyebrow">Certificado de Conclusão</div>
-      <h1>Domínio concluído</h1>
-      <p class="to">Certificamos que</p>
-      <div class="aluno">{{ aluno }}</div>
-      <p class="desc">concluiu integralmente a trilha de estudos <b>“{{ trilha.titulo }}”</b>,
-        percorrendo todos os {{ trilha.total_niveis }} níveis, do básico ao avançado, com aproveitamento nas avaliações.</p>
-      {% if titulos %}
-        <div class="titulos">{% for t in titulos %}<span class="chip">🏅 {{ t.nome }}</span>{% endfor %}</div>
-      {% endif %}
-      <div class="foot">
-        <div class="sig"><div class="line"></div><b>{{ data|date:"d/m/Y" }}</b><br>Data de conclusão</div>
-        <div class="sig"><div class="line"></div><b>Trilhas de Estudo</b><br>por Stölben</div>
-      </div>
+  <section class="a4">
+    {% if cena_de_fundo %}{% cena_certificado trilha com_foto=False %}{% else %}{% cena_certificado trilha %}{% endif %}
+    <div class="tx">
+      <p class="sup">Certificado de conclusão</p>
+      <h1>{{ aluno }}</h1>
+      <p class="de">concluiu integralmente a trilha de estudos <b>{{ trilha.titulo }}</b>, percorrendo todos os {{ trilha.total_niveis }} níveis, do básico ao avançado, com aproveitamento nas avaliações.</p>
+      {% if titulos %}<p class="titulos">Títulos: {% for t in titulos %}{{ t.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+      <footer>
+        <span>Data de conclusão: {{ data|date:"d/m/Y" }}</span>
+        <span class="sg"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M5,30 V5 H30" stroke="#ff6a2b" stroke-width="10" fill="none"/><path d="M95,70 V95 H70" stroke="#ff6a2b" stroke-width="10" fill="none"/><text x="50" y="72" text-anchor="middle" font-size="64" font-weight="700" fill="#1b1f1a">S</text></svg>Trilhas de Estudo, por Stölben</span>
+      </footer>
     </div>
-  </div>
+  </section>
 </body>
 </html>

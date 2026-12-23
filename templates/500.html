@@ -3,43 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c2530">
   <title>Algo deu errado · Trilhas de Estudo</title>
+  <!-- 55: autossuficiente de propósito. O erro pode vir do banco, da sessão ou
+       do próprio template engine, então aqui não há tag de template, contexto,
+       usuário nem arquivo estático obrigatório: o CSS vai junto e a cena é só
+       a cor da noite e o caminho pontilhado em SVG. As fontes, se o /static/
+       responder, entram; se não, fica a do sistema. -->
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    :root{color-scheme:dark light}
-    body{
-      min-height:100vh;display:grid;place-items:center;padding:1.5rem;
-      font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-      background:#0C1020;color:#E7EAF6;line-height:1.6
-    }
-    .wrap{max-width:26rem;text-align:center}
-    .code{
-      display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.16em;
-      text-transform:uppercase;color:#2DD4BF;margin-bottom:.7rem
-    }
-    h1{font-size:clamp(2rem,5vw,2.8rem);font-weight:800;letter-spacing:-.02em;margin-bottom:.7rem}
-    p{color:#9AA3C4;margin-bottom:1.6rem}
-    a{
-      display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.4rem;
-      border-radius:12px;background:linear-gradient(135deg,#2DD4BF,#22B8A6);
-      color:#062820;font-weight:600;text-decoration:none;font-size:.95rem;
-      box-shadow:0 0 24px rgba(45,212,191,.35)
-    }
-    a:hover{filter:brightness(1.08)}
-    @media(prefers-color-scheme:light){
-      body{background:#F3F5FB;color:#151B2E}
-      p{color:#54607F}
-      .code{color:#0E9C88}
-      a{background:linear-gradient(135deg,#0E9C88,#0C8878);box-shadow:0 0 20px rgba(14,156,136,.2)}
-    }
+    @font-face{font-family:'National Park';font-weight:500 700;font-display:swap;src:url(/static/fonts/national-park-latin.woff2) format('woff2')}
+    @font-face{font-family:'Mona Sans';font-weight:400 700;font-display:swap;src:url(/static/fonts/mona-sans-latin.woff2) format('woff2')}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:#0c2530}
+    body{min-height:100vh;display:flex;flex-direction:column;color:#f3efe4;font:400 18px/1.6 'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+    .bl{position:relative;flex:1;overflow:hidden;min-height:620px}
+    .bl svg{position:absolute;right:0;bottom:0;width:70%;height:auto;max-height:100%}
+    .in{position:relative;padding:96px 48px 48px;max-width:640px}
+    h1{margin:0;font:600 56px/1.04 'National Park',system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+    p{margin:16px 0 24px;max-width:26em;color:#b9c4bd}
+    a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:4px;background:#2a7f79;color:#fffdf9;font-weight:500;text-decoration:none}
+    a:hover{background:#236c67}
+    a:focus-visible{outline:2px solid #ffd678;outline-offset:4px}
+    @media(max-width:760px){.bl{min-height:0}.in{padding:32px 20px}h1{font-size:40px}a{width:100%;justify-content:center}.bl svg{position:static;width:100%}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <span class="code">Erro 500</span>
-    <h1>Algo deu errado</h1>
-    <p>Algo inesperado aconteceu do nosso lado. O problema foi registrado e vamos resolver em breve. Tente novamente em instantes.</p>
-    <a href="/">Voltar ao início</a>
-  </div>
+  <main class="bl">
+    <svg viewBox="0 0 600 340" aria-hidden="true" focusable="false">
+      <path d="M0 340L120 250L190 280L300 150L360 190L470 60L600 200V340Z" fill="#10191c"/>
+      <path d="M40 330C150 320 160 260 250 250C330 240 330 170 400 150C440 140 450 100 470 70" fill="none" stroke="#fffaf0" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+    </svg>
+    <div class="in">
+      <h1>Algo deu errado</h1>
+      <p>Algo inesperado aconteceu do nosso lado. O problema foi registrado e vamos resolver em breve. Tente novamente em instantes.</p>
+      <a href="/">Voltar ao início</a>
+    </div>
+  </main>
 </body>
 </html>

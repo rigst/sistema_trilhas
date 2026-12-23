@@ -21,7 +21,7 @@
    antes de qualquer coisa ser guardada; o POST de login/logout também.
    Por que este arquivo é servido em /sw.js (e não em /static/): ver a rota
    "sw" em config/urls.py. */
-const VERSAO = "v4";
+const VERSAO = "v5";
 const CACHE_ESTATICO = "trilhas-static-" + VERSAO;
 const CACHE_PAGINAS = "trilhas-pages-" + VERSAO;
 const CACHE_ILUSTRACOES = "trilhas-ilustracoes-v1";
@@ -31,12 +31,29 @@ const OFFLINE_URL = "{% url 'offline' %}";
 
 const PRECACHE = [
   OFFLINE_URL,
-  "{% static 'css/app.css' %}",
-  "{% static 'css/pygments.css' %}",
   "{% static 'fonts/fonts.css' %}",
+  "{% static 'fonts/mona-sans-latin.woff2' %}",
+  "{% static 'fonts/national-park-latin.woff2' %}",
+  "{% static 'fonts/geist-mono-latin.woff2' %}",
+  "{% static 'css/trilhas.css' %}",
+  "{% static 'css/montanha.css' %}",
+  "{% static 'css/telas.css' %}",
+  "{% static 'css/leitor.css' %}",
+  "{% static 'css/pygments.css' %}",
+  "{% static 'js/tema.js' %}",
   "{% static 'js/acoes.js' %}",
+  "{% static 'js/base.js' %}",
+  "{% static 'js/conteudo.js' %}",
+  "{% static 'js/diagramas.js' %}",
+  "{% static 'js/montanha.js' %}",
   "{% static 'js/pwa-instalar.js' %}",
   "{% static 'js/push-notificacoes.js' %}",
+  // A página offline mostra a montanha apagada (noite): as quatro larguras,
+  // porque o <picture> escolhe pela tela e pela densidade de pixels.
+  "{% static 'img/cena/noite-1192.webp' %}",
+  "{% static 'img/cena/noite-2384.webp' %}",
+  "{% static 'img/cena/m-noite-780.webp' %}",
+  "{% static 'img/cena/m-noite-1170.webp' %}",
   "{% static 'img/icon-192.png' %}",
   "{% static 'img/icon-512.png' %}",
   "{% static 'img/apple-touch-icon-180.png' %}",
