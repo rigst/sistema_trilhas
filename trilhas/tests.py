@@ -118,8 +118,8 @@ class DashboardTests(TestCase):
     def test_render_e_pasta_desativadas(self):
         resp = self.client.get(reverse("dashboard"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Desativadas")
-        self.assertContains(resp, "trilha-card--off")
+        self.assertContains(resp, "1 trilha desativada")
+        self.assertContains(resp, "tr--off")
 
     def test_medalha_ignora_trilha_desativada(self):
         # dá um título também à inativa; não deve entrar na estante de medalhas
@@ -129,8 +129,8 @@ class DashboardTests(TestCase):
         )
         resp = self.client.get(reverse("dashboard"))
         self.assertContains(resp, "Iniciante em Cálculo")
-        # a estante ("medal-shelf") deve conter exatamente 1 medalha (a da ativa)
-        self.assertEqual(resp.content.decode().count('class="medal medal--'), 1)
+        # "Seus títulos" (a antiga estante de troféus) lista só o título da ativa
+        self.assertEqual(resp.content.decode().count('class="tt"'), 1)
 
     def test_queries_nao_escalam_com_numero_de_trilhas(self):
         from django.db import connection

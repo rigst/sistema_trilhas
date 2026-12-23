@@ -90,8 +90,9 @@ class RevisaoRapidaTests(TestCase):
         _, _nivel = nivel_aprovado(self.user)
         resp = self.client.get(reverse("dashboard"))
         html = resp.content.decode()
-        self.assertIn("Para hoje", html)
-        self.assertIn("Revisão devida", html)
+        self.assertIn("Para lembrar hoje", html)
+        # A revisão devida é o card do nível, que responde na revisão rápida.
+        self.assertIn(reverse("avaliacoes:revisao_rapida", args=[_nivel.pk]), html)
         self.assertIn("Quiz do dia", html)
 
     def test_quiz_do_dia_some_apos_revisao_de_hoje(self):
@@ -124,8 +125,10 @@ class RevisaoRenderTests(TestCase):
         resp = self.client.get(reverse("avaliacoes:revisao", args=[self.revisao.pk]))
         html = resp.content.decode()
         self.assertEqual(resp.status_code, 200)
-        self.assertIn("q-block exercise", html)
-        self.assertIn("q-enun q-enun--num", html)
+        # Mesmo markup da avaliação: questão, enunciado e alternativas.
+        self.assertIn('class="questao exercise', html)
+        self.assertIn('class="enun markdown-body"', html)
+        self.assertIn('<div class="alt', html)
         self.assertIn("Trilha Feed · Fundamentos", html)
         self.assertNotIn("story-bars", html)
         self.assertNotIn("TrilhasDeck", html)

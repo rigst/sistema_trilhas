@@ -157,30 +157,32 @@ def test_telas_principais_sem_violacao_de_csp(live_server, pagina_vigiada):
 
 
 def test_acoes_sem_handler_inline_funcionam(live_server, pagina_vigiada):
-    """Os antigos onclick/onsubmit viraram data-* tratados em static/js/acoes.js."""
+    """Os antigos onclick/onsubmit viraram data-* tratados em static/js (acoes.js e base.js)."""
     pagina, violacoes = pagina_vigiada
     usuario = get_user_model().objects.create_user("acoes", password=SENHA)
     trilha = criar_trilha(usuario, titulo="Nome antigo")
     entrar(pagina, live_server.url, usuario)
     pagina.goto(f"{live_server.url}/trilhas/{trilha.pk}/")
 
-    # Renomear: prompt do navegador preenchido e o form enviado.
-    pagina.once("dialog", lambda d: d.accept("Nome novo"))
-    pagina.click("text=Renomear trilha")
+    # Renomear: o diálogo da página (07, com um campo) abre, recebe o nome e envia.
+    pagina.click(".more >> text=Renomear")
+    expect(pagina.locator("#renomear-trilha")).to_be_visible()
+    pagina.fill("#novo-titulo", "Nome novo")
+    pagina.click("#renomear-trilha button[type=submit]")
     pagina.wait_for_load_state("networkidle")
     trilha.refresh_from_db()
     assert trilha.titulo == "Nome novo"
 
     # Desativar: confirm recusado não envia nada.
     pagina.once("dialog", lambda d: d.dismiss())
-    pagina.click("text=Desativar trilha")
+    pagina.click(".more >> text=Desativar")
     pagina.wait_for_timeout(300)
     trilha.refresh_from_db()
     assert trilha.ativa
 
     # Confirm aceito envia.
     pagina.once("dialog", lambda d: d.accept())
-    pagina.click("text=Desativar trilha")
+    pagina.click(".more >> text=Desativar")
     expect(pagina.locator("text=Reativar trilha")).to_be_visible()
     trilha.refresh_from_db()
     assert not trilha.ativa

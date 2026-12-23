@@ -248,11 +248,11 @@ class TelaCorrecaoTests(TestCase):
         self.assertContains(resp, "Enunciado completo da pergunta 1")
         self.assertIn("alternativa errada 1", conteudo)  # o que ele marcou
         self.assertIn("alternativa certa 1", conteudo)  # o que era esperado
-        self.assertIn("Resposta correta:", conteudo)
+        self.assertIn("O certo é", conteudo)
 
     def test_questao_certa_nao_repete_o_bloco_de_resposta_correta(self):
         resp = self._resultado(["A"] * 10)
-        self.assertNotContains(resp, "Resposta correta:")
+        self.assertNotContains(resp, "O certo é")
 
     def test_questao_em_branco_aparece_como_em_branco(self):
         resp = self._resultado([""] + ["A"] * 9)

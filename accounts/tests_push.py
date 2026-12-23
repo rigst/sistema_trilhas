@@ -323,7 +323,7 @@ class ConviteNaPaginaTests(TestCase):
         self.client.force_login(self.user)
         html = self.html()
 
-        self.assertRegex(html, r'<aside class="pwa-banner push-convite"[^>]*\bhidden\b')
+        self.assertRegex(html, r'<section class="bn" id="push-convite"[^>]*\bhidden\b')
         self.assertIn(f'data-vapid-public-key="{settings.VAPID_PUBLIC_KEY}"', html)
         self.assertIn('data-url-subscribe="/push/subscribe/"', html)
         self.assertIn("js/push-notificacoes.js", html)

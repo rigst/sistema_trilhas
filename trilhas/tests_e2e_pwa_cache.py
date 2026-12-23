@@ -100,7 +100,7 @@ def test_logout_apaga_as_paginas_do_usuario(contexto, live_server):
     pagina = contexto.new_page()
     entrar_e_aquecer(pagina, live_server.url, criar_usuario("ana"))
 
-    pagina.click(".nav-logout")
+    pagina.click("#menu .me button[type=submit]")
     pagina.wait_for_url(re.compile(r"/login/"))
     esperar_cache(pagina, lambda urls: urls == [])
 
@@ -116,7 +116,7 @@ def test_segundo_usuario_nunca_ve_a_pagina_do_primeiro(contexto, live_server):
     pagina = contexto.new_page()
     base = live_server.url
     entrar_e_aquecer(pagina, base, criar_usuario("ana"))
-    pagina.click(".nav-logout")
+    pagina.click("#menu .me button[type=submit]")
     pagina.wait_for_url(re.compile(r"/login/"))
 
     entrar_e_aquecer(pagina, base, criar_usuario("bia"))

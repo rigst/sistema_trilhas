@@ -38,9 +38,11 @@ class TopicoRenderTests(TestCase):
         self.assertIn("story-bars", html)
         self.assertIn("story-final", html)
         self.assertIn("mode-toggle", html)
-        self.assertIn('inner.className = "sc-in markdown-body"', html)
-        self.assertIn("+10 XP", html)  # primeira leitura ganha XP
-        self.assertIn("is-reader", html)  # corpo em modo leitura
+        # O fatiamento em cards saiu do script inline para static/js/topico.js.
+        self.assertIn("js/topico.js", html)
+        self.assertIn("js/deck.js", html)
+        self.assertIn("Mais 10 XP", html)  # primeira leitura ganha XP
+        self.assertIn("t-topico solo", html)  # corpo em modo leitura, sem o menu
         self.sub.refresh_from_db()
         self.assertTrue(self.sub.lido)
 
@@ -49,13 +51,13 @@ class TopicoRenderTests(TestCase):
         url = reverse("trilhas:topico", args=[nivel.pk, self.sub.ordem])
         self.client.get(url)
         resp = self.client.get(url)
-        self.assertNotIn("+10 XP", resp.content.decode())
+        self.assertNotIn("Mais 10 XP", resp.content.decode())
 
     def test_dashboard_mostra_continuar(self):
         resp = self.client.get(reverse("dashboard"))
         html = resp.content.decode()
-        self.assertIn("continue-hero", html)
-        self.assertIn("Continuar de onde parou", html)
+        self.assertIn('class="hero esc"', html)
+        self.assertIn("Continuar a leitura", html)
 
 
 class SalvosTests(TestCase):

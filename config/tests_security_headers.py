@@ -1,5 +1,7 @@
 """Permissions-Policy e CSP (config/security_headers.py)."""
 
+import re
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -60,7 +62,12 @@ class CSPTests(TestCase):
         resp = self.client.get(reverse("login"))
         nonce = resp[CSP].split("'nonce-", 1)[1].split("'", 1)[0]
         html = resp.content.decode()
-        self.assertIn(f'<script nonce="{nonce}">', html)
+        # Nenhum script inline sem o nonce do cabeçalho: cada <script> ou vem
+        # de arquivo (src) ou carrega o nonce desta resposta.
+        tags = re.findall(r"<script\b[^>]*>", html)
+        self.assertTrue(tags)
+        for tag in tags:
+            self.assertTrue("src=" in tag or f'nonce="{nonce}"' in tag, tag)
         self.assertNotIn("<script>", html)
 
     def test_nonce_muda_a_cada_requisicao(self):
