@@ -5,13 +5,15 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from config.healthz import healthz
 from legal import views as legal_views
 from trilhas import views as trilhas_views
 
 urlpatterns = [
+    # O navegador pede /favicon.ico direto, sem ler o <head> (ex.: ao abrir um PDF).
+    path("favicon.ico", RedirectView.as_view(url=settings.STATIC_URL + "favicon.ico")),
     # Sonda do smoke-test do CD: banco, cache e broker, 200 ou 503.
     path("healthz/", healthz, name="healthz"),
     path("admin/", admin.site.urls),
